@@ -15,6 +15,9 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
+  static const Color _supportYellow = Color(0xFFFFB300);
+  static const Color _supportYellowLight = Color(0xFFFFF8E1);
+
   late final UserController userController;
   final GetStorage box = GetStorage();
 
@@ -56,9 +59,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (phoneNumber.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('WhatsApp number not found.'),
-            backgroundColor: Colors.red,
+            backgroundColor: _supportYellow,
           ),
         );
       }
@@ -75,9 +78,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Could not open WhatsApp. Please install the app.'),
-            backgroundColor: Colors.red,
+            backgroundColor: _supportYellow,
           ),
         );
       }
@@ -87,33 +90,36 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade200,
+      backgroundColor: _supportYellowLight,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Chat Support',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.grey.shade300,
+        backgroundColor: _supportYellow,
         elevation: 0,
       ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(color: Colors.red),
+            const CircularProgressIndicator(color: _supportYellow),
             const SizedBox(height: 20),
             const Text(
               'Redirecting to WhatsApp...',
-              style: TextStyle(fontSize: 16, color: Colors.black54),
+              style: TextStyle(fontSize: 16, color: Colors.black87),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: _launchWhatsAppChat,
-              child: const Text('Click here if it doesn\'t open'),
+              child: Text(
+                'Click here if it doesn\'t open',
+                style: TextStyle(color: _supportYellow),
+              ),
             ),
           ],
         ),

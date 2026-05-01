@@ -291,7 +291,7 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          color: Colors.red,
+          color: Colors.orange,
           onRefresh: () async {
             log('Refreshing game menu data...', name: 'GameMenuScreen.Refresh');
             setState(() {
@@ -308,7 +308,7 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(
-                  child: CircularProgressIndicator(color: Colors.red),
+                  child: CircularProgressIndicator(color: Colors.orange),
                 );
               } else if (snapshot.hasError) {
                 return Center(
@@ -317,7 +317,10 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
                     child: Text(
                       "Error loading games: ${snapshot.error}",
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
+                      style: const TextStyle(
+                        color: Colors.orange,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                 );
@@ -490,12 +493,13 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
                                 break;
 
                               case 'twoDigitsPanel':
-                                destinationScreen = TwoDigitPanelScreen(
-                                  title:
-                                      "$parentScreenTranslatedTitle, ${item.currentDisplayName}",
-                                  gameId: widget.gameId,
-                                  gameType: item.type,
-                                );
+                                  destinationScreen = TwoDigitPanelScreen(
+                                    title:
+                                        "$parentScreenTranslatedTitle, ${item.currentDisplayName}",
+                                    gameId: widget.gameId,
+                                    gameType: item.type,
+                                    selectionStatus: widget.openSessionStatus,
+                                  );
                                 break;
 
                               case 'groupJodi':
@@ -674,7 +678,7 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
                                 ), // Padding inside the white circle for the image
                                 child: Image.network(
                                   item.image,
-                                  color: Colors.red,
+                                  color: Colors.orange,
                                   fit: BoxFit
                                       .contain, // Ensure the entire image is visible within the padded circle
                                   errorBuilder: (context, error, stackTrace) =>

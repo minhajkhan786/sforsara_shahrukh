@@ -1,12 +1,9 @@
-import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:new_sara/SetMPIN/SetNewPinScreen.dart';
 
 import '../Helper/Toast.dart';
-import '../ulits/Constents.dart';
 
 void showAccountRecoveryDialog(BuildContext context, String mobile) {
   showDialog(
@@ -26,7 +23,7 @@ void showAccountRecoveryDialog(BuildContext context, String mobile) {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                color: Colors.red,
+                color: Colors.orange,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(16),
                   topRight: Radius.circular(16),
@@ -39,7 +36,7 @@ void showAccountRecoveryDialog(BuildContext context, String mobile) {
               ),
             ),
             content: const Text(
-              "Recover your existing account by providing generated OTP\n\nDo you want to continue?",
+              "Recover your existing account by setting a new MPIN\n\nDo you want to continue?",
               style: TextStyle(fontSize: 15),
               textAlign: TextAlign.center,
             ),
@@ -48,11 +45,11 @@ void showAccountRecoveryDialog(BuildContext context, String mobile) {
                 child: isLoading
                     ? const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
-                        child: CircularProgressIndicator(color: Colors.red),
+                        child: CircularProgressIndicator(color: Colors.orange),
                       )
                     : ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
+                          backgroundColor: Colors.orange,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 24,
                             vertical: 12,
@@ -62,54 +59,17 @@ void showAccountRecoveryDialog(BuildContext context, String mobile) {
                           ),
                         ),
                         onPressed: () async {
-                          setState(() => isLoading = true);
-
-                          try {
-                            final response = await http.post(
-                              Uri.parse('${Constant.apiEndpoint}send-otp'),
-                              headers: {
-                                'deviceId':
-                                    'qwert', // Replace with actual values
-                                'deviceName': 'sm2233',
-                                'accessStatus': '1',
-                                'Content-Type': 'application/json',
-                              },
-                              body: jsonEncode({"mobileNo": mobile}),
-                            );
-
-                            final data = jsonDecode(response.body);
-                            log("OTP API response: $data");
-
-                            if (response.statusCode == 200 &&
-                                data['status'] == true) {
-                              if (context.mounted) {
-                                Navigator.of(
-                                  dialogContext,
-                                ).pop(); // Close dialog
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        SetNewPinScreen(mobile: mobile),
-                                  ),
-                                );
-                              }
-                            } else {
-                              setState(() => isLoading = false);
-                              popToast(
-                                data['message'] ?? "OTP sending failed",
-                                4,
-                                Colors.white,
-                                Colors.red,
-                              );
-                            }
-                          } catch (e) {
-                            setState(() => isLoading = false);
-                            popToast(
-                              "Network error: $e",
-                              4,
-                              Colors.white,
-                              Colors.red,
+                          // Navigate directly to SetNewPinScreen without sending OTP
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop(); // Close dialog
+                          }
+                          if (context.mounted) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    SetNewPinScreen(mobile: mobile),
+                              ),
                             );
                           }
                         },

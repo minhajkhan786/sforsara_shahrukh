@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:local_auth/local_auth.dart';
+import 'package:new_sara/SetMPIN/SetNewPinScreen.dart';
+import 'package:new_sara/components/AppNameBold.dart';
 
-import '../Helper/Toast.dart'; // Assuming this path is correct
-import '../HomeScreen/HomeScreen.dart'; // Assuming this path is correct
-import '../SetMPIN/SetNewPinScreen.dart'; // Assuming this path is correct
-import '../components/AppNameBold.dart'; // Assuming this path is correct
-import '../ulits/ColorsR.dart'; // Assuming this path is correct
-import '../ulits/Constents.dart'; // Assuming this path is correct
+import '../Helper/Toast.dart';
+import '../ulits/ColorsR.dart';
+import '../ulits/Constents.dart';
+import 'HomeScreen/HomeScreen.dart';
 
 class LoginWithMpinScreen extends StatefulWidget {
   const LoginWithMpinScreen({super.key});
@@ -23,20 +23,33 @@ class LoginWithMpinScreen extends StatefulWidget {
 class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
   final TextEditingController mpinController = TextEditingController();
   final LocalAuthentication auth = LocalAuthentication();
-  final GetStorage storage = GetStorage();
-  late String mobile;
+  final storage = GetStorage();
+  bool isLoading = false;
+  bool isBiometricAvailable = false;
 
   @override
   void initState() {
     super.initState();
-    Future.delayed(
-      Duration.zero,
-      _tryBiometricAuth,
-    ); // Attempt biometric on launch
-    mobile = GetStorage().read('mobile') ?? '';
+    _checkBiometricAvailability();
   }
 
-  /// Try biometric authentication
+  Future<void> _checkBiometricAvailability() async {
+    try {
+      final isAvailable = await auth.canCheckBiometrics;
+      final isDeviceSupported = await auth.isDeviceSupported();
+      final biometrics = await auth.getAvailableBiometrics();
+
+      if (isAvailable && isDeviceSupported && biometrics.isNotEmpty) {
+        setState(() {
+          isBiometricAvailable = true;
+        });
+      }
+    } catch (e) {
+      log("Biometric availability check error: $e");
+    }
+  }
+
+  // Implement the _tryBiometricAuth method with full functionality
   Future<void> _tryBiometricAuth() async {
     try {
       final isAvailable = await auth.canCheckBiometrics;
@@ -44,7 +57,7 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
       final biometrics = await auth.getAvailableBiometrics();
 
       if (!isAvailable || !isDeviceSupported || biometrics.isEmpty) {
-        log("Biometric not available or supported");
+        _showSnackBar('Biometric authentication not available or supported');
         return;
       }
 
@@ -71,54 +84,15 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
   void _onSetPinPressed() async {
     final mobileNo = storage.read('mobile');
     if (mobileNo == null || mobileNo.toString().isEmpty) {
-      // Use mobileNo directly
       popToast("Mobile number not found", 4, Colors.white, ColorsR.appColorRed);
       return;
     }
 
-    try {
-      final response = await http.post(
-        Uri.parse('${Constant.apiEndpoint}send-otp'),
-        headers: {
-          'deviceId': 'qwert',
-          'deviceName': 'sm2233',
-          'accessStatus': '1',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({"mobileNo": int.tryParse(mobileNo)}), // Use mobileNo
-      );
-
-      final json = jsonDecode(response.body);
-
-      print("Raw response body: ${response.body}");
-
-      if (response.statusCode == 200 && json['status'] == true) {
-        popToast("OTP sent successfully", 2, Colors.white, Colors.green);
-
-        Future.delayed(const Duration(milliseconds: 500), () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => SetNewPinScreen(mobile: mobileNo),
-            ),
-          );
-        });
-      } else {
-        popToast(
-          json['message'] ?? "Failed to send OTP",
-          4,
-          Colors.white,
-          ColorsR.appColorRed,
-        );
-      }
-    } catch (e) {
-      popToast(
-        "Something went wrong: $e",
-        4,
-        Colors.white,
-        ColorsR.appColorRed,
-      );
-    }
+    // Navigate directly to SetNewPinScreen without sending OTP
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => SetNewPinScreen(mobile: mobileNo)),
+    );
   }
 
   /// Login using entered mPIN
@@ -148,6 +122,8 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
       _showSnackBar('Access token not found. Please re-login.');
       return;
     }
+
+    setState(() => isLoading = true);
 
     try {
       final url = Uri.parse('${Constant.apiEndpoint}verify-mpin');
@@ -193,7 +169,13 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
       }
     } catch (e) {
       log("❌ Exception during MPIN verification: $e");
-      _showSnackBar('An error occurred during mPIN verification: $e');
+      String friendlyMsg = 'An error occurred. Please try again.';
+      if (e.toString().contains('SocketException')) {
+        friendlyMsg = 'No internet connection or server unavailable. Please check and try again.';
+      }
+      _showSnackBar(friendlyMsg);
+    } finally {
+      setState(() => isLoading = false);
     }
   }
 
@@ -292,10 +274,12 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [AppNameBold()],
+                  children: const [AppNameBold(), SizedBox(width: 10)],
+
                 ),
+
                 const SizedBox(height: 60),
 
                 // MPIN Field
@@ -303,7 +287,7 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
                   controller: mpinController,
                   obscureText: true,
                   keyboardType: TextInputType.number,
-                  cursorColor: Colors.red,
+                  cursorColor: Colors.orange,
                   decoration: InputDecoration(
                     hintText: "Login with mPIN",
                     filled: true,
@@ -326,21 +310,23 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
                   height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
+                      backgroundColor: Colors.orange,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
                       ),
                       elevation: 3,
                     ),
-                    onPressed: _loginWithMpin,
-                    child: const Text(
-                      "LOGIN",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    onPressed: isLoading ? null : _loginWithMpin,
+                    child: isLoading
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : const Text(
+                            "LOGIN",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -349,14 +335,6 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
                 GestureDetector(
                   onTap: () {
                     _onSetPinPressed();
-                    // The navigation to SetNewPinScreen is already inside _onSetPinPressed
-                    // So, remove the duplicate navigation here.
-                    // Navigator.push(
-                    //   context,
-                    //   MaterialPageRoute(
-                    //     builder: (_) => SetNewPinScreen(mobile: mobile),
-                    //   ),
-                    // );
                   },
                   child: const Text(
                     "Forgot M-Pin?",
@@ -370,20 +348,22 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
 
                 const SizedBox(height: 30),
 
-                // Fingerprint Icon
-                GestureDetector(
-                  onTap: _tryBiometricAuth,
-                  child: const Icon(
-                    Icons.fingerprint,
-                    size: 50,
-                    color: Colors.black87,
+                // Fingerprint Icon (only show if biometric is available)
+                if (isBiometricAvailable)
+                  GestureDetector(
+                    onTap: _tryBiometricAuth,
+                    child: const Icon(
+                      Icons.fingerprint,
+                      size: 50,
+                      color: Colors.black87,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  "Use fingerprint to login",
-                  style: TextStyle(color: Colors.blueGrey, fontSize: 16),
-                ),
+                if (isBiometricAvailable) const SizedBox(height: 8),
+                if (isBiometricAvailable)
+                  const Text(
+                    "Use fingerprint to login",
+                    style: TextStyle(color: Colors.blueGrey, fontSize: 16),
+                  ),
               ],
             ),
           ),

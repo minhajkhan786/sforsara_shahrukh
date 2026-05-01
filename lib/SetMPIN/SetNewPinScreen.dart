@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
-import 'package:new_sara/HomeScreen/HomeScreen.dart';
 
 import '../Helper/Toast.dart'; // Assuming this is your popToast
+import '../login/HomeScreen/HomeScreen.dart';
 import '../ulits/ColorsR.dart';
 import '../ulits/Constents.dart';
 
@@ -21,57 +21,35 @@ class SetNewPinScreen extends StatefulWidget {
 }
 
 class _SetNewPinScreenState extends State<SetNewPinScreen> {
-  final TextEditingController otpController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
   final TextEditingController pinController = TextEditingController();
   final storage = GetStorage();
   late final String fcmToken;
 
-  late Timer _timer;
-  int _secondsRemaining = 4 * 60;
   bool isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _startCountdown();
     fcmToken = storage.read('fcmToken') ?? '';
     log("FCM Token: $fcmToken");
   }
 
-  void _startCountdown() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsRemaining > 0) {
-        setState(() {
-          _secondsRemaining--;
-        });
-      } else {
-        timer.cancel();
-      }
-    });
-  }
-
-  String _formatTime(int seconds) {
-    final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
-    final secs = (seconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$secs';
-  }
-
   @override
   void dispose() {
-    _timer.cancel();
-    otpController.dispose();
+    passwordController.dispose();
     pinController.dispose();
     super.dispose();
   }
 
   Future<void> setNewPin() async {
     final mobile = widget.mobile;
-    final otp = otpController.text.trim();
+    final password = passwordController.text.trim();
     final newPin = pinController.text.trim();
 
-    if (otp.isEmpty || otp.length != 4) {
+    if (password.isEmpty) {
       popToast(
-        "Please enter a valid 4-digit OTP",
+        "Please enter your password",
         4,
         Colors.white,
         ColorsR.appColorRed,
@@ -95,7 +73,7 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
       "mobileNo": int.tryParse(
         mobile,
       ), // Ensure mobile number is parsed as int if API expects it
-      "otp": int.tryParse(otp),
+      "password": password,
       "security_pin": int.tryParse(newPin),
       "fcmToken": fcmToken,
     };
@@ -135,7 +113,11 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
         popToast(msg, 4, Colors.white, ColorsR.appColorRed);
       }
     } catch (e) {
-      popToast("❌ Error: $e", 4, Colors.white, ColorsR.appColorRed);
+      String friendlyMsg = "Something went wrong. Please try again.";
+      if (e.toString().contains('SocketException')) {
+        friendlyMsg = "No internet connection. Please check and try again.";
+      }
+      popToast("❌ $friendlyMsg", 4, Colors.white, ColorsR.appColorRed);
     } finally {
       setState(() => isLoading = false);
     }
@@ -154,7 +136,7 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
               const SizedBox(height: 30),
               Row(
                 children: [
-                  Container(width: 10, height: 50, color: Colors.red),
+                  Container(width: 10, height: 50, color: Colors.orange),
                   const SizedBox(width: 8),
                   Text(
                     'SET NEW\nPIN',
@@ -167,7 +149,7 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
                 ],
               ),
               const SizedBox(height: 60),
-              const Text("Enter OTP"),
+              const Text("Enter Password"),
               const SizedBox(height: 10),
               Container(
                 width: double.infinity,
@@ -178,17 +160,18 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: TextField(
-                  cursorColor: Colors.red,
-                  controller: otpController,
+                  cursorColor: Colors.orange,
+                  controller: passwordController,
+                  obscureText: true,
                   decoration: const InputDecoration(
                     border: InputBorder.none,
                     counterText: "",
+                    hintText: "Enter your password",
                   ),
-                  keyboardType: TextInputType.number,
                 ),
               ),
               const SizedBox(height: 25),
-              const Text("Enter New mPin"),
+              const Text("Enter New Security PIN"),
               const SizedBox(height: 10),
               Container(
                 width: double.infinity,
@@ -199,12 +182,13 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: TextField(
-                  cursorColor: Colors.red,
+                  cursorColor: Colors.orange,
                   controller: pinController,
                   obscureText: true,
                   decoration: const InputDecoration(
                     border: InputBorder.none,
                     counterText: "",
+                    hintText: "Enter 4 digit PIN",
                   ),
                   keyboardType: TextInputType.number,
                   maxLength: 4,
@@ -216,7 +200,7 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
                 height: 50,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+                    backgroundColor: Colors.orange,
                     elevation: 4,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4),
@@ -233,13 +217,6 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
                             letterSpacing: 1.0,
                           ),
                         ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Center(
-                child: Text(
-                  'Resend OTP in ${_formatTime(_secondsRemaining)}',
-                  style: const TextStyle(fontSize: 14, color: Colors.black87),
                 ),
               ),
             ],

@@ -14,17 +14,16 @@ plugins {
 }
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
+val keystorePropertiesFile = project.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 android {
-    namespace = "com.sara777.new_sara"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.panelsara777"
+    compileSdk = 36
 
     compileOptions {
-        // AGP 8.x requires Java 17
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
@@ -35,11 +34,26 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.sara777.new_sara"
+        applicationId = "com.panelsara777"
         minSdk = flutter.minSdkVersion
-        targetSdk = 35
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        targetSdk = 36
+        versionCode = 43
+        versionName = "8.32"
+
+        ndk {
+            // Filter out unnecessary ABIs to reduce size
+            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
+        }
+    }
+
+    splits {
+        // Configures multiple APKs based on ABI
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86_64")
+            isUniversalApk = true // Generate a fat APK too, but specific ones will be smaller
+        }
     }
 
     signingConfigs {
@@ -54,9 +68,18 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }
+
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")

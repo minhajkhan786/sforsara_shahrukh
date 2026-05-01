@@ -59,7 +59,7 @@ class BidConfirmationDialog extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(vertical: 12.0),
                       decoration: BoxDecoration(
-                        color: Colors.red,
+                        color: Colors.orange,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -98,7 +98,7 @@ class BidConfirmationDialog extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: GoogleFonts.poppins(
                         fontSize: 12,
-                        color: Colors.red,
+                        color: Colors.orange,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -135,7 +135,7 @@ class BidConfirmationDialog extends StatelessWidget {
                               onConfirm();
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red,
+                              backgroundColor: Colors.orange,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -262,7 +262,7 @@ class BidConfirmationDialog extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: isNegative ? Colors.red : Colors.black,
+              color: isNegative ? Colors.orange : Colors.black,
             ),
           ),
         ],

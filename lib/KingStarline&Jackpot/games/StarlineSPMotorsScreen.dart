@@ -546,7 +546,7 @@ class _StarlineSPMotorsScreenState extends State<StarlineSPMotorsScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _isApiCalling
                                 ? Colors.grey
-                                : Colors.red,
+                                : Colors.orange,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
                             ),
@@ -645,7 +645,7 @@ class _StarlineSPMotorsScreenState extends State<StarlineSPMotorsScreen> {
                                   IconButton(
                                     icon: const Icon(
                                       Icons.delete,
-                                      color: Colors.red,
+                                      color: Colors.orange,
                                     ),
                                     onPressed: _isApiCalling
                                         ? null
@@ -710,7 +710,7 @@ class _StarlineSPMotorsScreenState extends State<StarlineSPMotorsScreen> {
       height: 35,
       child: TextFormField(
         controller: bidController,
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         keyboardType: TextInputType.number,
         style: GoogleFonts.poppins(fontSize: 14),
         inputFormatters: [
@@ -737,7 +737,7 @@ class _StarlineSPMotorsScreenState extends State<StarlineSPMotorsScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
+            borderSide: const BorderSide(color: Colors.orange, width: 2),
           ),
         ),
       ),
@@ -754,7 +754,7 @@ class _StarlineSPMotorsScreenState extends State<StarlineSPMotorsScreen> {
       height: 35,
       child: TextFormField(
         controller: controller,
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         keyboardType: TextInputType.number,
         style: GoogleFonts.poppins(fontSize: 14),
         inputFormatters: inputFormatters,
@@ -778,7 +778,7 @@ class _StarlineSPMotorsScreenState extends State<StarlineSPMotorsScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
+            borderSide: const BorderSide(color: Colors.orange, width: 2),
           ),
         ),
       ),
@@ -852,7 +852,7 @@ class _StarlineSPMotorsScreenState extends State<StarlineSPMotorsScreen> {
               backgroundColor:
                   (_isApiCalling || totalPointsForSelectedType == 0)
                   ? Colors.grey
-                  : Colors.red,
+                  : Colors.orange,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),

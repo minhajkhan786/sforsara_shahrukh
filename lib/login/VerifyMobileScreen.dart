@@ -8,12 +8,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:new_sara/Helper/Toast.dart';
 // Dummy screen imports – replace with your actual ones
-import 'package:new_sara/HomeScreen/HomeScreen.dart';
 import 'package:new_sara/Login/LoginScreen.dart';
 import 'package:new_sara/Login/LoginWithMpinScreen.dart';
 import 'package:new_sara/ulits/ColorsR.dart';
 import 'package:new_sara/ulits/Constents.dart';
 import 'package:provider/provider.dart';
+
+import 'HomeScreen/HomeScreen.dart' show HomeScreen;
 
 // -----------------------------
 // MODEL
@@ -61,38 +62,18 @@ class ApiService {
     'Content-Type': 'application/json',
   };
 
-  Future<bool> sendOtp(String mobileNo) async {
-    final Uri url = Uri.parse('${Constant.apiEndpoint}send-otp');
-    final Map<String, dynamic> requestBody = {"mobileNo": mobileNo};
-
-    log("📤 Sending OTP to: $url");
-    try {
-      final response = await http.post(
-        url,
-        headers: _baseHeaders,
-        body: jsonEncode(requestBody),
-      );
-
-      log("📥 Response: ${response.statusCode} - ${response.body}");
-      return response.statusCode == 200 &&
-          jsonDecode(response.body)['status'] == true;
-    } catch (e) {
-      log("❌ Error sending OTP: $e");
-      return false;
-    }
-  }
-
-  Future<AuthResponse> verifyOtpAndRegister({
+  Future<AuthResponse> registerWithPassword({
     required String fullName,
     required String mobileNo,
-    required String otp,
+    required String password,
     required String securityPin,
   }) async {
     final Uri url = Uri.parse('${Constant.apiEndpoint}user-register');
     final Map<String, dynamic> requestBody = {
       "fullName": fullName,
       "mobileNo": int.tryParse(mobileNo),
-      "otp": int.tryParse(otp),
+      "password": password,
+      "password_confirmation": password,
       "security_pin": int.tryParse(securityPin),
     };
 
@@ -120,26 +101,17 @@ class VerifyMobileViewModel extends ChangeNotifier {
   final ApiService _apiService = ApiService();
   final GetStorage _storage = GetStorage();
 
-  final TextEditingController otpController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
-  int _secondsRemaining = 240;
-  Timer? _timer;
-  bool _isResendVisible = false;
   bool _isVerifying = false;
   String? _errorMessage;
   String? _successMessage;
   bool _registrationSuccessful = false;
 
-  int get secondsRemaining => _secondsRemaining;
-  bool get isResendVisible => _isResendVisible;
   bool get isVerifying => _isVerifying;
   String? get errorMessage => _errorMessage;
   String? get successMessage => _successMessage;
   bool get registrationSuccessful => _registrationSuccessful;
-
-  VerifyMobileViewModel() {
-    startOtpTimer();
-  }
 
   void _clearMessages() {
     _errorMessage = null;
@@ -156,58 +128,13 @@ class VerifyMobileViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void startOtpTimer() {
-    _secondsRemaining = 240;
-    _isResendVisible = false;
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_secondsRemaining > 0) {
-        _secondsRemaining--;
-      } else {
-        _timer?.cancel();
-        _isResendVisible = true;
-      }
-      notifyListeners();
-    });
-  }
-
-  String formatTime(int seconds) {
-    final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
-    final secs = (seconds % 60).toString().padLeft(2, '0');
-    return "$minutes:$secs";
-  }
-
-  Future<void> resendOtp() async {
-    _clearMessages();
-    final mobile = _storage.read('mobile');
-    if (mobile == null) {
-      _errorMessage = "Mobile number not found.";
-      notifyListeners();
-      return;
-    }
-
-    try {
-      final success = await _apiService.sendOtp(mobile);
-      if (success) {
-        _successMessage = "OTP resent successfully.";
-        startOtpTimer();
-      } else {
-        _errorMessage = "Failed to resend OTP.";
-      }
-    } catch (e) {
-      _errorMessage = "Something went wrong: ${e.toString()}";
-    } finally {
-      notifyListeners();
-    }
-  }
-
-  Future<void> verifyOtp() async {
+  Future<void> verifyPassword() async {
     _clearMessages();
     _registrationSuccessful = false;
 
-    final otp = otpController.text.trim();
-    if (otp.isEmpty) {
-      _errorMessage = "Enter a valid OTP.";
+    final password = passwordController.text.trim();
+    if (password.isEmpty) {
+      _errorMessage = "Enter a valid password.";
       notifyListeners();
       return;
     }
@@ -226,10 +153,10 @@ class VerifyMobileViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final AuthResponse response = await _apiService.verifyOtpAndRegister(
+      final AuthResponse response = await _apiService.registerWithPassword(
         fullName: name,
         mobileNo: mobile,
-        otp: otp,
+        password: password,
         securityPin: mpin,
       );
 
@@ -246,7 +173,7 @@ class VerifyMobileViewModel extends ChangeNotifier {
         _errorMessage = response.msg;
       }
     } catch (e) {
-      _errorMessage = "Error verifying OTP: ${e.toString()}";
+      _errorMessage = "Error verifying password: ${e.toString()}";
     } finally {
       _isVerifying = false;
       notifyListeners();
@@ -255,8 +182,7 @@ class VerifyMobileViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _timer?.cancel();
-    otpController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 }
@@ -311,14 +237,14 @@ class _VerifyMobileScreenContentState
           if (viewModel.errorMessage!.toLowerCase().contains(
             "already registered",
           )) {
-            Navigator.pushReplacement(
+            Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const EnterMobileScreen()),
             );
           } else if (viewModel.errorMessage!.toLowerCase().contains(
             "login with mpin",
           )) {
-            Navigator.pushReplacement(
+            Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const LoginWithMpinScreen()),
             );
@@ -359,7 +285,7 @@ class _VerifyMobileScreenContentState
               const SizedBox(height: 20),
               Row(
                 children: [
-                  Container(width: 6, height: 40, color: Colors.red),
+                  Container(width: 6, height: 40, color: Colors.orange),
                   const SizedBox(width: 8),
                   Text(
                     "VERIFY YOUR MOBILE \nNUMBER",
@@ -376,7 +302,7 @@ class _VerifyMobileScreenContentState
               Image.asset('assets/images/verification_avatar.png', height: 180),
               const SizedBox(height: 30),
               Text(
-                "Verification Code",
+                "Password",
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
@@ -384,7 +310,7 @@ class _VerifyMobileScreenContentState
               ),
               const SizedBox(height: 8),
               Text(
-                "We have sent the code verification to\nYour Mobile Number",
+                "Enter your password to\nregister your account",
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(fontSize: 14, color: Colors.black54),
               ),
@@ -392,7 +318,7 @@ class _VerifyMobileScreenContentState
               Text(
                 mobile.toString(),
                 style: GoogleFonts.poppins(
-                  color: Colors.red.shade800,
+                  color: Colors.orange.shade800,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -405,12 +331,13 @@ class _VerifyMobileScreenContentState
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: TextField(
-                  controller: viewModel.otpController,
-                  keyboardType: TextInputType.number,
-                  cursorColor: Colors.red,
+                  controller: viewModel.passwordController,
+                  keyboardType: TextInputType.text,
+                  cursorColor: Colors.orange,
+                  obscureText: true,
                   decoration: const InputDecoration(
                     counterText: "",
-                    hintText: "Enter OTP",
+                    hintText: "Enter Password",
                     border: InputBorder.none,
                   ),
                 ),
@@ -420,9 +347,9 @@ class _VerifyMobileScreenContentState
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: viewModel.isVerifying ? null : viewModel.verifyOtp,
+                  onPressed: viewModel.isVerifying ? null : viewModel.verifyPassword,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+                    backgroundColor: Colors.orange,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4),
                     ),
@@ -440,25 +367,6 @@ class _VerifyMobileScreenContentState
                         ),
                 ),
               ),
-              const SizedBox(height: 12),
-              viewModel.isResendVisible
-                  ? TextButton(
-                      onPressed: viewModel.resendOtp,
-                      child: Text(
-                        "Resend OTP",
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: Colors.red,
-                        ),
-                      ),
-                    )
-                  : Text(
-                      "Resend OTP in ${viewModel.formatTime(viewModel.secondsRemaining)}",
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        color: Colors.black54,
-                      ),
-                    ),
               const SizedBox(height: 20),
             ],
           ),

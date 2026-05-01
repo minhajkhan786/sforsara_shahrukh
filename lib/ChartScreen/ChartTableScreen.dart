@@ -31,11 +31,9 @@ class _ChartTableScreenState extends State<ChartTableScreen> {
   }
 
   Future<void> fetchChartData() async {
-    final String token = GetStorage().read("accessToken");
-    final String deviceId = GetStorage().read('deviceId');
-    final String deviceName = GetStorage().read(
-      'deviceName',
-    ); // Replace with actual token
+    final String token = GetStorage().read("accessToken") ?? "";
+    final String deviceId = GetStorage().read('deviceId') ?? "";
+    final String deviceName = GetStorage().read('deviceName') ?? "";
 
     final response = await http.post(
       Uri.parse('${Constant.apiEndpoint}table-chart'),

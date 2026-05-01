@@ -320,7 +320,9 @@ class _KingStarlineOptionScreenState extends State<KingStarlineOptionScreen> {
       ),
       body: SafeArea(
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator(color: Colors.red))
+            ? const Center(
+                child: CircularProgressIndicator(color: Colors.orange),
+              )
             : _options.isEmpty
             ? Center(
                 child: FutureBuilder<String>(
@@ -487,7 +489,7 @@ class _KingStarlineOptionScreenState extends State<KingStarlineOptionScreen> {
                 item.image,
                 width: 40,
                 height: 40,
-                color: Colors.red,
+                color: Colors.orange,
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
                   log(
@@ -496,7 +498,7 @@ class _KingStarlineOptionScreenState extends State<KingStarlineOptionScreen> {
                   return const Icon(
                     Icons.broken_image,
                     size: 40,
-                    color: Colors.red,
+                    color: Colors.orange,
                   );
                 },
               ),

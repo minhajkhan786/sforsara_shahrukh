@@ -11,7 +11,9 @@ import '../../../../ulits/ColorsR.dart';
 import '../../../Components/showAccountRecoveryDialog.dart';
 import '../../../Helper/Toast.dart';
 import '../ulits/Constents.dart';
+import '../SetMPIN/SetNewPinScreen.dart';
 import 'CreateAccountScreen.dart';
+import 'LoginWithMpinScreen.dart';
 
 class EnterMobileScreen extends StatefulWidget {
   const EnterMobileScreen({super.key});
@@ -75,9 +77,14 @@ class _EnterMobileScreenState extends State<EnterMobileScreen> {
         storage.write('mobile', mobile);
 
         if (status) {
-          showAccountRecoveryDialog(context, mobile);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => SetNewPinScreen(mobile: mobile),
+            ),
+          );
         } else {
-          Navigator.pushReplacement(
+          Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const CreateAccountScreen()),
           );
@@ -126,7 +133,7 @@ class _EnterMobileScreenState extends State<EnterMobileScreen> {
                 children: [
                   Row(
                     children: [
-                      Container(width: 10, height: 50, color: Colors.red),
+                      Container(width: 10, height: 50, color: Colors.orange),
                       const SizedBox(width: 8),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,7 +173,7 @@ class _EnterMobileScreenState extends State<EnterMobileScreen> {
                     keyboardType: TextInputType.phone,
                     autofillHints: const [AutofillHints.telephoneNumber],
                     maxLength: 10,
-                    cursorColor: Colors.red,
+                    cursorColor: Colors.orange,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(10),
@@ -188,7 +195,7 @@ class _EnterMobileScreenState extends State<EnterMobileScreen> {
                       counterText: "",
                       prefixIcon: const Icon(
                         Icons.phone_outlined,
-                        color: Colors.red,
+                        color: Colors.orange,
                       ),
                       hintText: 'Enter your mobile number',
                       filled: true,
@@ -206,7 +213,7 @@ class _EnterMobileScreenState extends State<EnterMobileScreen> {
                     child: ElevatedButton(
                       onPressed: isLoading ? null : _handleNextPressed,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
+                        backgroundColor: Colors.orange,
                       ),
                       child: isLoading
                           ? const CircularProgressIndicator(color: Colors.black)

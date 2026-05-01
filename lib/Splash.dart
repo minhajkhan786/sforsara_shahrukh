@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 
@@ -11,7 +12,7 @@ import 'package:get_storage/get_storage.dart';
 
 import 'Login/LoginScreen.dart'; // Assuming this is EnterMobileScreen
 import 'Login/LoginWithMpinScreen.dart';
-import 'firebase_options.dart'; // Required for Firebase.initializeApp
+import 'login/HomeScreen/HomeScreen.dart';
 
 final storage = GetStorage();
 String? fcmToken;
@@ -22,39 +23,8 @@ final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  _showFlutterNotification(message);
+  // Removed duplicate notification display to prevent double notifications
   log("🔔 Background message received: ${message.messageId}");
-}
-
-/// Notification display logic
-@pragma('vm:entry-point')
-Future<void> _showFlutterNotification(RemoteMessage message) async {
-  RemoteNotification? notification = message.notification;
-  AndroidNotification? android = message.notification?.android;
-
-  if (notification != null && android != null) {
-    const AndroidNotificationDetails androidDetails =
-        AndroidNotificationDetails(
-          'default_channel',
-          'Default Channel',
-          channelDescription: 'This channel is used for default notifications.',
-          icon: 'notification_icon', // <- आइकन का नाम
-          importance: Importance.max,
-          priority: Priority.high,
-          playSound: true,
-        );
-
-    const NotificationDetails platformDetails = NotificationDetails(
-      android: androidDetails,
-    );
-
-    await flutterLocalNotificationsPlugin.show(
-      notification.hashCode,
-      notification.title,
-      notification.body,
-      platformDetails,
-    );
-  }
 }
 
 class SplashScreen extends StatefulWidget {
@@ -69,131 +39,6 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     _initializeAllDependencies();
-  }
-
-  Future<void> _initializeAllDependencies() async {
-    try {
-      log("🚀 Starting all initializations...");
-
-      // 1. Check for internet connectivity first
-      if (await hasInternetConnection()) {
-        log("✅ Internet connection found.");
-      } else {
-        log("❌ No internet connection. Skipping Firebase init.");
-        // Handle no internet gracefully, e.g., show an error or retry button
-        await Future.delayed(const Duration(seconds: 3));
-        _navigateToNextScreen();
-        return;
-      }
-
-      // 2. Initialize Firebase and GetStorage
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-      await GetStorage.init();
-      FirebaseMessaging.onBackgroundMessage(
-        _firebaseMessagingBackgroundHandler,
-      );
-      log("✅ Firebase and GetStorage initialized.");
-
-      // 3. Request Notification Permissions
-      final messaging = FirebaseMessaging.instance;
-      final settings = await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-        log('✅ User granted permission.');
-      } else if (settings.authorizationStatus ==
-          AuthorizationStatus.provisional) {
-        log('✅ User granted provisional permission.');
-      } else {
-        log('❌ User declined or has not yet accepted permission.');
-        // You can handle this case by showing a message to the user
-        // or opening app settings for them to enable it manually.
-      }
-
-      // 4. Local notification config
-      const AndroidInitializationSettings androidInit =
-          AndroidInitializationSettings('ic_launcher');
-      const InitializationSettings initSettings = InitializationSettings(
-        android: androidInit,
-      );
-      await flutterLocalNotificationsPlugin.initialize(initSettings);
-      log("✅ Local notifications initialized.");
-
-      // 5. Get FCM token
-      fcmToken = await messaging.getToken();
-      if (fcmToken != null) {
-        log("📲 FCM Token: $fcmToken");
-        storage.write('fcmToken', fcmToken);
-        await messaging.subscribeToTopic('All');
-        log("✅ FCM token retrieved and subscribed to 'All' topic.");
-      } else {
-        log("❌ FCM Token is null.");
-      }
-
-      // 6. Set up FCM listeners
-      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-        log('📥 Foreground message: ${message.notification?.title}');
-        _showFlutterNotification(message);
-      });
-
-      FirebaseMessaging.instance.getInitialMessage().then((message) {
-        if (message != null) {
-          log('📬 Opened via terminated notification: ${message.messageId}');
-        }
-      });
-
-      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        log('📨 Opened via background notification: ${message.messageId}');
-      });
-      log("✅ FCM listeners set up.");
-
-      // 7. Get and save device info
-      await _getAndSaveDeviceInfo();
-
-      log("🎉 All initializations complete.");
-    } catch (e) {
-      log("🚨 Fatal error during initialization: $e");
-      // Handle fatal errors, e.g., show an error screen
-    } finally {
-      // Always navigate to the next screen after a delay, regardless of success or failure
-      Future.delayed(const Duration(seconds: 3), () {
-        _navigateToNextScreen();
-      });
-    }
-  }
-
-  Future<void> _getAndSaveDeviceInfo() async {
-    final DeviceInfoPlugin deviceInfoPlugin = DeviceInfoPlugin();
-    String? deviceId;
-    String? deviceName;
-
-    try {
-      if (Platform.isAndroid) {
-        AndroidDeviceInfo androidInfo = await deviceInfoPlugin.androidInfo;
-        deviceId = androidInfo.id;
-        deviceName = androidInfo.model;
-      } else if (Platform.isIOS) {
-        IosDeviceInfo iosInfo = await deviceInfoPlugin.iosInfo;
-        deviceId = iosInfo.identifierForVendor;
-        deviceName = iosInfo.name;
-      }
-    } catch (e) {
-      log('Error getting device info: $e');
-    }
-
-    if (deviceId != null) {
-      await storage.write('deviceId', deviceId);
-      log('Device ID saved: $deviceId');
-    }
-    if (deviceName != null) {
-      await storage.write('deviceName', deviceName);
-      log('Device Name saved: $deviceName');
-    }
   }
 
   void _navigateToNextScreen() {
@@ -213,9 +58,181 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 
+  Future<void> _initializeAllDependencies() async {
+    try {
+      log("🚀 Starting init...");
+
+      if (!await hasInternetConnection()) {
+        log("❌ No internet. Skipping FCM init.");
+        await Future.delayed(const Duration(seconds: 3));
+        _navigateToNextScreen();
+        return;
+      }
+      log("✅ Internet OK");
+
+      await GetStorage.init();
+
+      // 1) Init local notifications (main isolate)
+      await _initLocalNotifications();
+
+      // 2) FCM (foreground presentation is iOS-only, safe to call)
+      await FirebaseMessaging.instance
+          .setForegroundNotificationPresentationOptions(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
+
+      final messaging = FirebaseMessaging.instance;
+
+      // Ask notif permission (Android 13+/iOS) with timeout — NO dummy NotificationSettings
+      try {
+        final settings = await messaging
+            .requestPermission(
+              alert: true,
+              badge: true,
+              sound: true,
+              // (optional extras) announcement/carPlay/criticalAlert/lockScreen/provisional/timeSensitive
+            )
+            .timeout(const Duration(seconds: 4));
+        log('🔐 Notification permission: ${settings.authorizationStatus}');
+      } on TimeoutException {
+        log('⏱️ Permission request timed out (continuing).');
+      } catch (e) {
+        log('⚠️ requestPermission error: $e');
+      }
+
+      // Token + topic (guard with timeouts to avoid splash hang)
+      try {
+        fcmToken = await messaging.getToken().timeout(
+          const Duration(seconds: 4),
+        );
+        if (fcmToken != null) {
+          storage.write('fcmToken', fcmToken);
+        }
+        log("📲 Token saved => $fcmToken");
+      } on TimeoutException {
+        log("⏱️ getToken timed out");
+      } catch (e) {
+        log("⚠️ getToken error: $e");
+      }
+
+      try {
+        await messaging
+            .subscribeToTopic('All')
+            .timeout(const Duration(seconds: 3));
+        log("✅ Subscribed to 'All'");
+      } on TimeoutException {
+        log("⏱️ subscribeToTopic timed out");
+      } catch (e) {
+        log("⚠️ subscribeToTopic error: $e");
+      }
+
+      // Token refresh
+      FirebaseMessaging.instance.onTokenRefresh.listen((token) {
+        storage.write('fcmToken', token);
+        log("♻️ Token refreshed");
+      });
+
+      // Foreground messages -> show local notification
+      // Using the main notification handler from main.dart instead of duplicate
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        // Just log the message, don't show duplicate notification
+        log("🔔 Foreground message received: ${message.messageId}");
+      });
+
+      // Notification tapped from terminated
+      final initialMessage = await FirebaseMessaging.instance
+          .getInitialMessage();
+      if (initialMessage != null) {
+        _handleMessageTap(initialMessage);
+      }
+
+      // Notification tapped from background
+      FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageTap);
+
+      // Device info (optional) — fire & forget
+      _getAndSaveDeviceInfo();
+
+      log("🎉 Init complete");
+    } catch (e, st) {
+      log("🚨 Init error: $e");
+      log("$st");
+    } finally {
+      Future.delayed(const Duration(seconds: 3), _navigateToNextScreen);
+    }
+  }
+
+  Future<void> _initLocalNotifications() async {
+    const initSettings = InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/launcher_icon'),
+    );
+
+    await flutterLocalNotificationsPlugin.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: (resp) {
+        log("🔗 Local notif tapped: ${resp.payload}");
+      },
+    );
+
+    final androidImpl = flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+
+    // Ensure the same channel exists (idempotent)
+    await androidImpl?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        'default_channel',
+        'Default Channel',
+        description: 'Used for general notifications.',
+        importance: Importance.high,
+      ),
+    );
+
+    // Android 13+ POST_NOTIFICATIONS
+    await androidImpl?.requestNotificationsPermission();
+  }
+
+  void _handleMessageTap(RemoteMessage message) {
+    log("👉 Notification tapped with data: ${message.data}");
+    // TODO: route using message.data if needed
+    final target = HomeScreen();
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        pageBuilder: (_, a, __) => target,
+        transitionsBuilder: (_, a, __, child) =>
+            FadeTransition(opacity: a, child: child),
+      ),
+    );
+  }
+
+  Future<void> _getAndSaveDeviceInfo() async {
+    final deviceInfoPlugin = DeviceInfoPlugin();
+    String? deviceId;
+    String? deviceName;
+
+    try {
+      if (Platform.isAndroid) {
+        final androidInfo = await deviceInfoPlugin.androidInfo;
+        deviceId = androidInfo.id;
+        deviceName = androidInfo.model;
+      } else if (Platform.isIOS) {
+        final iosInfo = await deviceInfoPlugin.iosInfo;
+        deviceId = iosInfo.identifierForVendor;
+        deviceName = iosInfo.name;
+      }
+    } catch (e) {
+      log('Error getting device info: $e');
+    }
+
+    if (deviceId != null) await storage.write('deviceId', deviceId);
+    if (deviceName != null) await storage.write('deviceName', deviceName);
+  }
+
   Future<bool> hasInternetConnection() async {
-    final connectivityResult = await (Connectivity().checkConnectivity());
-    return !connectivityResult.contains(ConnectivityResult.none);
+    final result = await Connectivity().checkConnectivity();
+    return result != ConnectivityResult.none;
   }
 
   @override
@@ -228,7 +245,7 @@ class _SplashScreenState extends State<SplashScreen> {
             children: [
               Positioned.fill(
                 child: Image.asset(
-                  'assets/images/splash_img.png',
+                  'assets/images/splash_img.jpeg',
                   fit: BoxFit.cover,
                 ),
               ),

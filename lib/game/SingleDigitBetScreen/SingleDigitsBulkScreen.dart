@@ -394,7 +394,7 @@ class _SingleDigitsBulkScreenState extends State<SingleDigitsBulkScreen> {
       width: 150,
       child: TextFormField(
         controller: pointsController,
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         keyboardType: TextInputType.number,
         inputFormatters: [
           FilteringTextInputFormatter.digitsOnly,
@@ -419,12 +419,12 @@ class _SingleDigitsBulkScreenState extends State<SingleDigitsBulkScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
+            borderSide: const BorderSide(color: Colors.orange, width: 2),
           ),
         ),
         onTap: () {
           setState(() {
-            textFieldBorderColor = Colors.red;
+            textFieldBorderColor = Colors.orange;
             _clearMessage();
           });
         },
@@ -481,7 +481,7 @@ class _SingleDigitsBulkScreenState extends State<SingleDigitsBulkScreen> {
                 decoration: BoxDecoration(
                   color: _isApiCalling
                       ? Colors.grey
-                      : Colors.red, // Dim if disabled
+                      : Colors.orange, // Dim if disabled
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: _isApiCalling
                       ? []
@@ -756,7 +756,7 @@ class _SingleDigitsBulkScreenState extends State<SingleDigitsBulkScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: (_isApiCalling || bidEntries.isEmpty)
                             ? Colors.grey
-                            : Colors.red, // Grey out when disabled
+                            : Colors.orange, // Grey out when disabled
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24, // Consistent padding
                           vertical: 12,
@@ -840,7 +840,7 @@ class _SingleDigitsBulkScreenState extends State<SingleDigitsBulkScreen> {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
+              icon: const Icon(Icons.delete, color: Colors.orange),
               onPressed: _isApiCalling
                   ? null // Disable delete button while API is calling
                   : () {

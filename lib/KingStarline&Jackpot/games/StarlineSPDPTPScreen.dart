@@ -537,7 +537,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
                                             _clearMessage();
                                           });
                                         },
-                                  activeColor: Colors.red,
+                                  activeColor: Colors.orange,
                                 ),
                                 Text(
                                   'SP',
@@ -563,7 +563,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
                                             _clearMessage();
                                           });
                                         },
-                                  activeColor: Colors.red,
+                                  activeColor: Colors.orange,
                                 ),
                                 Text(
                                   'DP',
@@ -589,7 +589,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
                                             _clearMessage();
                                           });
                                         },
-                                  activeColor: Colors.red,
+                                  activeColor: Colors.orange,
                                 ),
                                 Text(
                                   'TP',
@@ -612,7 +612,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
                             width: 150,
                             height: 40,
                             child: TextField(
-                              cursorColor: Colors.red,
+                              cursorColor: Colors.orange,
                               controller: _pannaController,
                               keyboardType: TextInputType.number,
                               inputFormatters: [
@@ -643,7 +643,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
                                     Radius.circular(20),
                                   ),
                                   borderSide: BorderSide(
-                                    color: Colors.red,
+                                    color: Colors.orange,
                                     width: 2,
                                   ),
                                 ),
@@ -666,7 +666,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
                             width: 150,
                             height: 40,
                             child: TextField(
-                              cursorColor: Colors.red,
+                              cursorColor: Colors.orange,
                               controller: _pointsController,
                               keyboardType: TextInputType.number,
                               inputFormatters: [
@@ -695,7 +695,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
                                     Radius.circular(20),
                                   ),
                                   borderSide: BorderSide(
-                                    color: Colors.red,
+                                    color: Colors.orange,
                                     width: 2,
                                   ),
                                 ),
@@ -717,7 +717,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: _isApiCalling
                                   ? Colors.grey
-                                  : Colors.red,
+                                  : Colors.orange,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
@@ -841,7 +841,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
                                     IconButton(
                                       icon: const Icon(
                                         Icons.delete,
-                                        color: Colors.red,
+                                        color: Colors.orange,
                                       ),
                                       onPressed: _isApiCalling
                                           ? null
@@ -913,7 +913,7 @@ class _StarlineSpDpTpScreenState extends State<StarlineSpDpTpScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: (_isApiCalling || _bids.isEmpty)
                   ? Colors.grey
-                  : Colors.red,
+                  : Colors.orange,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),

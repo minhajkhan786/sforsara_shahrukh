@@ -3,9 +3,9 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  file_selector_linux
   flutter_pay_upi
   url_launcher_linux
-  webview_all_cef
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

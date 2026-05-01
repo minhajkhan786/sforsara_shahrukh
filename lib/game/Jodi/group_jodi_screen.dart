@@ -400,7 +400,7 @@ class _GroupJodiScreenState extends State<GroupJodiScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _isSubmitting
                                 ? Colors.grey
-                                : Colors.red,
+                                : Colors.orange,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -521,7 +521,7 @@ class _GroupJodiScreenState extends State<GroupJodiScreen> {
                                     IconButton(
                                       icon: const Icon(
                                         Icons.delete,
-                                        color: Colors.red,
+                                        color: Colors.orange,
                                       ),
                                       onPressed: _isSubmitting
                                           ? null
@@ -597,7 +597,7 @@ class _GroupJodiScreenState extends State<GroupJodiScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _isSubmitting
                                 ? Colors.grey
-                                : Colors.red,
+                                : Colors.orange,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
                               vertical: 12,
@@ -693,7 +693,7 @@ class _GroupJodiScreenState extends State<GroupJodiScreen> {
                 suffixIcon: Container(
                   margin: const EdgeInsets.all(8),
                   decoration: const BoxDecoration(
-                    color: Colors.red,
+                    color: Colors.orange,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(

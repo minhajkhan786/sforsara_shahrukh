@@ -386,7 +386,7 @@ class _StarlineJodiBidScreenState extends State<StarlineJodiBidScreen> {
                         _buildInputField(
                           controller: digitController,
                           hint: "Enter Jodi",
-                          borderColor: Colors.red,
+                          borderColor: Colors.orange,
                           selected: 'digit',
                         ),
                       ),
@@ -395,7 +395,7 @@ class _StarlineJodiBidScreenState extends State<StarlineJodiBidScreen> {
                         _buildInputField(
                           controller: amountController,
                           hint: "Enter Amount",
-                          borderColor: Colors.red,
+                          borderColor: Colors.orange,
                           selected: 'amount',
                         ),
                       ),
@@ -407,7 +407,7 @@ class _StarlineJodiBidScreenState extends State<StarlineJodiBidScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _isSubmitting
                                 ? Colors.grey
-                                : Colors.red,
+                                : Colors.orange,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
                             ),
@@ -514,7 +514,7 @@ class _StarlineJodiBidScreenState extends State<StarlineJodiBidScreen> {
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(2),
             ],
-            cursorColor: Colors.red,
+            cursorColor: Colors.orange,
             decoration: InputDecoration(
               counterText: "",
               hintText: hint,
@@ -570,7 +570,7 @@ class _StarlineJodiBidScreenState extends State<StarlineJodiBidScreen> {
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter(4),
         ],
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         decoration: InputDecoration(
           counterText: "",
           hintText: hint,
@@ -636,7 +636,7 @@ class _StarlineJodiBidScreenState extends State<StarlineJodiBidScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.red),
+            icon: const Icon(Icons.delete_outline, color: Colors.orange),
             onPressed: () => _removeBid(index),
           ),
         ],
@@ -669,7 +669,7 @@ class _StarlineJodiBidScreenState extends State<StarlineJodiBidScreen> {
                 ? null
                 : () => _showConfirmationDialog(total),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: Colors.orange,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6),
               ),

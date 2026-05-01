@@ -21,14 +21,21 @@ class Bid {
   final String digit; // user-entered 2-digit string (e.g. "07")
   final String amount; // per-pana points
   final String pana; // expanded pana from API
+  final String type; // "Open" or "Close" session
 
-  const Bid({required this.digit, required this.amount, required this.pana});
+  const Bid({
+    required this.digit,
+    required this.amount,
+    required this.pana,
+    required this.type,
+  });
 
-  Bid copyWith({String? digit, String? amount, String? pana}) {
+  Bid copyWith({String? digit, String? amount, String? pana, String? type}) {
     return Bid(
       digit: digit ?? this.digit,
       amount: amount ?? this.amount,
       pana: pana ?? this.pana,
+      type: type ?? this.type,
     );
   }
 }
@@ -37,12 +44,14 @@ class TwoDigitPanelScreen extends StatefulWidget {
   final String title;
   final int gameId;
   final String gameType; // "twoDigitsPanel"
+  final bool selectionStatus;
 
   const TwoDigitPanelScreen({
     Key? key,
     required this.title,
     required this.gameId,
     this.gameType = "twoDigitsPanel",
+    required this.selectionStatus,
   }) : super(key: key);
 
   @override
@@ -50,6 +59,9 @@ class TwoDigitPanelScreen extends StatefulWidget {
 }
 
 class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
+  final List<String> gameTypesOptions = ["Open", "Close"];
+  late String selectedGameBetType;
+
   final TextEditingController digitController = TextEditingController();
   final TextEditingController amountController = TextEditingController();
 
@@ -87,6 +99,10 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
     accountStatus = userController.accountStatus.value;
     final num? bal = num.tryParse(userController.walletBalance.value);
     walletBalance = bal?.toInt() ?? 0;
+
+    selectedGameBetType = widget.selectionStatus
+        ? gameTypesOptions[0]
+        : gameTypesOptions[1];
   }
 
   @override
@@ -182,11 +198,24 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
               it['amount']?.toString() ?? perPana.toString();
           if (pana.isEmpty) continue;
 
-          final idx = temp.indexWhere((e) => e.pana == pana);
+          final idx = temp.indexWhere(
+            (e) => e.pana == pana && e.type == selectedGameBetType,
+          );
           if (idx >= 0) {
-            temp[idx] = temp[idx].copyWith(amount: panaAmount, digit: twoDigit);
+            temp[idx] = temp[idx].copyWith(
+              amount: panaAmount,
+              digit: twoDigit,
+              type: selectedGameBetType,
+            );
           } else {
-            temp.add(Bid(digit: twoDigit, amount: panaAmount, pana: pana));
+            temp.add(
+              Bid(
+                digit: twoDigit,
+                amount: panaAmount,
+                pana: pana,
+                type: selectedGameBetType,
+              ),
+            );
             inserted++;
           }
         }
@@ -253,7 +282,7 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
           (b) => {
             "digit": b.pana, // digits column me pana dikhana hai
             "points": b.amount, // dialog needs 'points'
-            "type": "TwoDigitsPanel",
+            "type": b.type,
             "pana": b.pana,
           },
         )
@@ -321,7 +350,7 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
     final List<Map<String, dynamic>> bidPayload = _bids
         .map(
           (b) => {
-            "sessionType": "twoDigitsPanel",
+            "sessionType": b.type.toUpperCase(),
             "digit": b.pana, // pana
             "pana": b.pana, // pana
             "bidAmount": int.tryParse(b.amount) ?? 0,
@@ -428,22 +457,39 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Column(
                     children: [
-                      // labels
+                      // Select Game Type Row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Select Game Type:',
+                            style: TextStyle(fontSize: 14),
+                          ),
+                          _buildDropdown(widget.selectionStatus),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // labels
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: const [
-                          Padding(
+                          const Padding(
                             padding: EdgeInsets.only(top: 6.0),
                             child: Text(
                               'Enter Two Digits:',
                               style: TextStyle(fontSize: 14),
                             ),
                           ),
-                          SizedBox(height: 50),
-                          Text('Enter Points:', style: TextStyle(fontSize: 14)),
+                          const SizedBox(height: 14),
+                          const Text(
+                            'Enter Points:',
+                            style: TextStyle(fontSize: 14),
+                          ),
                         ],
                       ),
                       const Spacer(),
@@ -481,7 +527,7 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(30),
                                   borderSide: const BorderSide(
-                                    color: Colors.red,
+                                    color: Colors.orange,
                                     width: 2,
                                   ),
                                 ),
@@ -520,7 +566,7 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(30),
                                   borderSide: const BorderSide(
-                                    color: Colors.red,
+                                    color: Colors.orange,
                                     width: 2,
                                   ),
                                 ),
@@ -533,7 +579,7 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: isAnyApiCalling
                                   ? Colors.grey
-                                  : Colors.red,
+                                  : Colors.orange,
                               minimumSize: const Size(80, 45),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -562,6 +608,8 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
                           ),
                         ],
                       ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -575,7 +623,7 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
                       vertical: 12,
                     ),
                     child: Row(
-                      children: const [
+                      children: [
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -583,14 +631,19 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
-                        SizedBox(width: 40),
                         Expanded(
                           child: Text(
                             'Points',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
-                        Spacer(),
+                        Expanded(
+                          child: Text(
+                            'Type',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        const SizedBox(width: 48),
                       ],
                     ),
                   ),
@@ -621,10 +674,11 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
                                     children: [
                                       Expanded(child: Text(b.pana)),
                                       Expanded(child: Text(b.amount)),
+                                      Expanded(child: Text(b.type)),
                                       IconButton(
                                         icon: const Icon(
                                           Icons.delete_outline,
-                                          color: Colors.red,
+                                          color: Colors.orange,
                                         ),
                                         onPressed: isAnyApiCalling
                                             ? null
@@ -685,7 +739,7 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isAnyApiCalling
                                 ? Colors.grey
-                                : Colors.red,
+                                : Colors.orange,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 32,
                               vertical: 12,
@@ -732,6 +786,51 @@ class _TwoDigitPanelScreenState extends State<TwoDigitPanelScreen> {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDropdown(bool selectionStatus) {
+    List<String> filteredOptions = selectionStatus ? ['Open', 'Close'] : ['Close'];
+
+    if (!filteredOptions.contains(selectedGameBetType)) {
+      selectedGameBetType = filteredOptions.first;
+    }
+
+    return SizedBox(
+      width: 180,
+      height: 35,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Colors.black54),
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            isExpanded: true,
+            value: selectedGameBetType,
+            icon: const Icon(Icons.keyboard_arrow_down),
+            onChanged: (_isAddBidApiCalling || _isSubmitBidApiCalling)
+                ? null
+                : (String? newValue) {
+                    setState(() {
+                      selectedGameBetType = newValue!;
+                      _clearMessage();
+                    });
+                  },
+            items: filteredOptions.map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(
+                  value,
+                  style: GoogleFonts.poppins(fontSize: 14),
+                ),
+              );
+            }).toList(),
+          ),
         ),
       ),
     );

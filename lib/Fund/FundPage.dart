@@ -24,11 +24,11 @@ class FundsScreen extends StatelessWidget {
       "You can withdraw winnings",
       "assets/images/withdrawl_fund.png",
     ),
-    _FundOption(
-      "Add Bank Details",
-      "You can add your bank details for withdrawls",
-      "assets/images/add_bank_details.png",
-    ),
+    // _FundOption(
+    //   "Add Bank Details",
+    //   "You can add your bank details for withdrawls",
+    //   "assets/images/add_bank_details.png",
+    // ),
     _FundOption(
       "Fund Deposit History",
       "You can see history of your deposit",
@@ -115,7 +115,7 @@ class FundsScreen extends StatelessWidget {
                     item.assetIconPath,
                     width: 36,
                     height: 36,
-                    color: Colors.red,
+                    color: Colors.orange,
                     errorBuilder: (_, __, ___) => const Icon(Icons.error),
                   ),
                   title: Text(
@@ -132,7 +132,7 @@ class FundsScreen extends StatelessWidget {
                     child: const Icon(
                       Icons.arrow_forward_ios,
                       size: 16,
-                      color: Colors.red,
+                      color: Colors.orange,
                     ),
                   ),
                 ),

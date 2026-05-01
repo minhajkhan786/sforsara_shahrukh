@@ -9,14 +9,14 @@
     <!-- ===== Core permissions ===== -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+
 
     <!-- Optional (use only if you really need them in app logic) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.CALL_PHONE" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+
+
 
     <application
         android:name="${applicationName}"
@@ -46,9 +46,9 @@
 
             <!-- Splash/background theme before Flutter draws -->
             <meta-data
-                android:name="io.flutter.embedding.android.NormalTheme"
-                android:resource="@style/NormalTheme" />
-
+                android:name="io.flutter.embedding.android.LaunchTheme"
+                android:resource="@style/LaunchTheme"
+                />
             <!-- ===== App Links (HTTPS) — opens your app from your domain =====
                  NOTE: app verification needs https://<your-domain>/.well-known/assetlinks.json
                  Adjust host/pathPrefix to your actual callback path(s).
@@ -59,7 +59,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="app.sarra777.net"
+                    android:host="app.sara777s.com"
                     android:pathPrefix="/deeplink" />
                 <!-- example: https://app.sarra777.net/deeplink/upi-callback?... -->
             </intent-filter>

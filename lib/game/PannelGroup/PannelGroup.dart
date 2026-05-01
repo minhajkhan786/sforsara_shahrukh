@@ -676,7 +676,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
                         height: 45,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red,
+                            backgroundColor: Colors.orange,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
                             ),
@@ -769,7 +769,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
                                   IconButton(
                                     icon: const Icon(
                                       Icons.delete,
-                                      color: Colors.red,
+                                      color: Colors.orange,
                                     ),
                                     onPressed: _isApiCalling
                                         ? null
@@ -845,7 +845,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _isApiCalling
                                 ? Colors.grey
-                                : Colors.red,
+                                : Colors.orange,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
                               vertical: 12,
@@ -921,7 +921,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
       height: 40,
       child: TextFormField(
         controller: panaInputController,
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         keyboardType: TextInputType.text,
         style: GoogleFonts.poppins(fontSize: 14),
         inputFormatters: [
@@ -949,7 +949,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
+            borderSide: const BorderSide(color: Colors.orange, width: 2),
           ),
         ),
       ),
@@ -961,7 +961,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
       height: 40,
       child: TextFormField(
         controller: pointsController,
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         keyboardType: TextInputType.number,
         style: GoogleFonts.poppins(fontSize: 14),
         inputFormatters: [
@@ -987,7 +987,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
+            borderSide: const BorderSide(color: Colors.orange, width: 2),
           ),
         ),
       ),
@@ -1781,7 +1781,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
 //                         height: 45,
 //                         child: ElevatedButton(
 //                           style: ElevatedButton.styleFrom(
-//                             backgroundColor: Colors.red,
+//                             backgroundColor: Colors.orange,
 //                             shape: RoundedRectangleBorder(
 //                               borderRadius: BorderRadius.circular(6),
 //                             ),
@@ -1888,7 +1888,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
 //                                   IconButton(
 //                                     icon: const Icon(
 //                                       Icons.delete,
-//                                       color: Colors.red,
+//                                       color: Colors.orange,
 //                                     ),
 //                                     onPressed: _isApiCalling
 //                                         ? null
@@ -1958,7 +1958,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
 //       height: 40, // Consistent height for text fields
 //       child: TextFormField(
 //         controller: controller,
-//         cursorColor: Colors.red,
+//         cursorColor: Colors.orange,
 //         keyboardType: TextInputType.number,
 //         style: GoogleFonts.poppins(fontSize: 14),
 //         inputFormatters: inputFormatters,
@@ -1982,7 +1982,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
 //           ),
 //           focusedBorder: OutlineInputBorder(
 //             borderRadius: BorderRadius.circular(30),
-//             borderSide: const BorderSide(color: Colors.red, width: 2),
+//             borderSide: const BorderSide(color: Colors.orange, width: 2),
 //           ),
 //         ),
 //       ),
@@ -2055,7 +2055,7 @@ class _PanelGroupScreenState extends State<PanelGroupScreen> {
 //             style: ElevatedButton.styleFrom(
 //               backgroundColor: _isApiCalling
 //                   ? Colors.grey
-//                   : Colors.red, // Dim if disabled
+//                   : Colors.orange, // Dim if disabled
 //               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
 //               shape: RoundedRectangleBorder(
 //                 borderRadius: BorderRadius.circular(8),

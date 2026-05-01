@@ -356,6 +356,9 @@ class _StarlineSingleDigitBetScreenState
     final accessToken = _storage.read('accessToken') as String?;
     final deviceId = _storage.read('deviceId') as String?;
     final deviceName = _storage.read('deviceName') as String?;
+    print("TOKEN: $accessToken");
+    print("DEVICE ID: $deviceId");
+    print("DEVICE NAME: $deviceName");
     if (accessToken == null || deviceId == null || deviceName == null) {
       _showMessage('Authentication error. Please log in again.', isError: true);
       if (mounted) setState(() => _isApiCalling = false);
@@ -533,7 +536,7 @@ class _StarlineSingleDigitBetScreenState
                             style: ElevatedButton.styleFrom(
                               backgroundColor: _isApiCalling
                                   ? Colors.grey
-                                  : Colors.red,
+                                  : Colors.orange,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
@@ -563,7 +566,7 @@ class _StarlineSingleDigitBetScreenState
                         if (_biddingClosed)
                           Text(
                             'Bidding is closed for this slot.',
-                            style: GoogleFonts.poppins(color: Colors.red),
+                            style: GoogleFonts.poppins(color: Colors.orange),
                           ),
                       ],
                     ),
@@ -628,7 +631,7 @@ class _StarlineSingleDigitBetScreenState
                                     IconButton(
                                       icon: const Icon(
                                         Icons.delete,
-                                        color: Colors.red,
+                                        color: Colors.orange,
                                       ),
                                       onPressed: _isApiCalling
                                           ? null
@@ -697,7 +700,7 @@ class _StarlineSingleDigitBetScreenState
           height: 35,
           child: TextFormField(
             controller: digitController,
-            cursorColor: Colors.red,
+            cursorColor: Colors.orange,
             keyboardType: const TextInputType.numberWithOptions(
               signed: false,
               decimal: false,
@@ -727,7 +730,7 @@ class _StarlineSingleDigitBetScreenState
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(30),
-                borderSide: const BorderSide(color: Colors.red, width: 2),
+                borderSide: const BorderSide(color: Colors.orange, width: 2),
               ),
             ),
           ),
@@ -777,7 +780,7 @@ class _StarlineSingleDigitBetScreenState
       height: 35,
       child: TextFormField(
         controller: controller,
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         keyboardType: const TextInputType.numberWithOptions(
           signed: false,
           decimal: false,
@@ -804,7 +807,7 @@ class _StarlineSingleDigitBetScreenState
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
+            borderSide: const BorderSide(color: Colors.orange, width: 2),
           ),
         ),
       ),
@@ -840,7 +843,7 @@ class _StarlineSingleDigitBetScreenState
             style: ElevatedButton.styleFrom(
               backgroundColor: (_isApiCalling || _addedEntries.isEmpty)
                   ? Colors.grey
-                  : Colors.red,
+                  : Colors.orange,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),

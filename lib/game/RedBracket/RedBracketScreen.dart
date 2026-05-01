@@ -487,7 +487,9 @@ class _RedBracketBoardScreenState extends State<RedBracketBoardScreen> {
                         child: ElevatedButton(
                           onPressed: _isBusy ? null : _addBid,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _isBusy ? Colors.grey : Colors.red,
+                            backgroundColor: _isBusy
+                                ? Colors.grey
+                                : Colors.orange,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
                             ),
@@ -604,7 +606,7 @@ class _RedBracketBoardScreenState extends State<RedBracketBoardScreen> {
           value: type,
           groupValue: _bracketType,
           onChanged: (v) => setState(() => _bracketType = v!),
-          activeColor: Colors.red,
+          activeColor: Colors.orange,
         ),
         Text(label, style: GoogleFonts.poppins()),
       ],
@@ -629,7 +631,7 @@ class _RedBracketBoardScreenState extends State<RedBracketBoardScreen> {
           borderSide: BorderSide(color: Colors.black),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.red, width: 2),
+          borderSide: BorderSide(color: Colors.orange, width: 2),
         ),
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       ),
@@ -654,7 +656,7 @@ class _RedBracketBoardScreenState extends State<RedBracketBoardScreen> {
             child: Text('RED ${bid['source']}', style: GoogleFonts.poppins()),
           ),
           IconButton(
-            icon: const Icon(Icons.delete, color: Colors.red),
+            icon: const Icon(Icons.delete, color: Colors.orange),
             onPressed: _isBusy ? null : () => _removeBid(index),
           ),
         ],
@@ -721,7 +723,7 @@ class _RedBracketBoardScreenState extends State<RedBracketBoardScreen> {
           ElevatedButton(
             onPressed: canSubmit ? _openConfirmDialog : null,
             style: ElevatedButton.styleFrom(
-              backgroundColor: canSubmit ? Colors.red : Colors.grey,
+              backgroundColor: canSubmit ? Colors.orange : Colors.grey,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),

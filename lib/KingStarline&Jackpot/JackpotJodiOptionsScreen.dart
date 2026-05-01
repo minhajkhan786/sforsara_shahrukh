@@ -201,7 +201,7 @@ class _JackpotJodiOptionsScreenState extends State<JackpotJodiOptionsScreen> {
       _options = []; // Clear previous options when fetching new ones
     });
 
-    final url = Uri.parse('https://sara777.win/api/v1/jackpot-game-bid-type');
+    final url = Uri.parse('https://panel.sara777.run/api/v1/jackpot-game-bid-type');
     String? bearerToken = _storage.read("accessToken");
 
     if (bearerToken == null || bearerToken.isEmpty) {
@@ -351,7 +351,9 @@ class _JackpotJodiOptionsScreenState extends State<JackpotJodiOptionsScreen> {
       ),
       body: SafeArea(
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator(color: Colors.red))
+            ? const Center(
+                child: CircularProgressIndicator(color: Colors.orange),
+              )
             : _options.isEmpty
             ? Center(
                 child: FutureBuilder<String>(
@@ -529,14 +531,14 @@ class _JackpotJodiOptionsScreenState extends State<JackpotJodiOptionsScreen> {
                 item.image,
                 width: 40,
                 height: 40,
-                color: Colors.red,
+                color: Colors.orange,
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
                   log('Image load error: ${item.image} | $error');
                   return const Icon(
                     Icons.broken_image,
                     size: 40,
-                    color: Colors.red,
+                    color: Colors.orange,
                   );
                 },
               ),
@@ -979,7 +981,7 @@ class _JackpotJodiOptionsScreenState extends State<JackpotJodiOptionsScreen> {
 //       body: SafeArea(
 //         child: isLoading
 //             ? const Center(
-//                 child: CircularProgressIndicator(color: Colors.red),
+//                 child: CircularProgressIndicator(color: Colors.orange),
 //               )
 //             : options.isEmpty
 //             ? Center(
@@ -1355,7 +1357,7 @@ class _JackpotJodiOptionsScreenState extends State<JackpotJodiOptionsScreen> {
 //                   return const Icon(
 //                     Icons.broken_image,
 //                     size: 40,
-//                     color: Colors.red,
+//                     color: Colors.orange,
 //                   );
 //                 },
 //               ),

@@ -198,6 +198,8 @@ class _StarlineSinglePannaScreenState extends State<StarlineSinglePannaScreen> {
     super.initState();
     accessToken = _box.read('accessToken') ?? '';
     registerId = _box.read('registerId') ?? '';
+    print("🔐 INIT → accessToken = $accessToken");
+    print("👤 INIT → registerId = $registerId");
     deviceId = _box.read('deviceId')?.toString() ?? deviceId;
     deviceName = _box.read('deviceName')?.toString() ?? deviceName;
     accountStatus = userController.accountStatus.value;
@@ -526,7 +528,7 @@ class _StarlineSinglePannaScreenState extends State<StarlineSinglePannaScreen> {
         width: 150,
         child: TextFormField(
           controller: controller,
-          cursorColor: Colors.red,
+          cursorColor: Colors.orange,
           keyboardType: TextInputType.number,
           onTap: _clearMessage,
           textAlignVertical: TextAlignVertical.center,
@@ -548,7 +550,7 @@ class _StarlineSinglePannaScreenState extends State<StarlineSinglePannaScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(30),
-              borderSide: const BorderSide(color: Colors.red, width: 2),
+              borderSide: const BorderSide(color: Colors.orange, width: 2),
             ),
           ),
           style: GoogleFonts.poppins(fontSize: 14),
@@ -581,7 +583,7 @@ class _StarlineSinglePannaScreenState extends State<StarlineSinglePannaScreen> {
           return TextFormField(
             controller: textCtrl,
             focusNode: focusNode,
-            cursorColor: Colors.red,
+            cursorColor: Colors.orange,
             keyboardType: TextInputType.number,
             onTap: _clearMessage,
             textAlignVertical: TextAlignVertical.center,
@@ -603,7 +605,7 @@ class _StarlineSinglePannaScreenState extends State<StarlineSinglePannaScreen> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(30),
-                borderSide: const BorderSide(color: Colors.red, width: 2),
+                borderSide: const BorderSide(color: Colors.orange, width: 2),
               ),
             ),
             style: GoogleFonts.poppins(fontSize: 14),
@@ -758,7 +760,7 @@ class _StarlineSinglePannaScreenState extends State<StarlineSinglePannaScreen> {
                         child: ElevatedButton(
                           onPressed: _addBid,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red,
+                            backgroundColor: Colors.orange,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
                             ),
@@ -834,7 +836,7 @@ class _StarlineSinglePannaScreenState extends State<StarlineSinglePannaScreen> {
                                           child: IconButton(
                                             icon: const Icon(
                                               Icons.delete,
-                                              color: Colors.red,
+                                              color: Colors.orange,
                                               size: 20,
                                             ),
                                             onPressed: () => _removeBid(index),
@@ -888,7 +890,7 @@ class _StarlineSinglePannaScreenState extends State<StarlineSinglePannaScreen> {
                               child: ElevatedButton(
                                 onPressed: _showBidConfirmationDialog,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red,
+                                  backgroundColor: Colors.orange,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
                                   ),

@@ -22,7 +22,7 @@ class _GameRateScreenState extends State<GameRateScreen> {
 
   Future<void> fetchGameRates() async {
     String token = GetStorage().read("accessToken");
-    final url = Uri.parse('https://sara777.win/api/v1/game-rate');
+    final url = Uri.parse('https://panel.sara777.run/api/v1/game-rate');
     final response = await http.get(
       url,
       headers: {
@@ -128,7 +128,7 @@ class _GameRateScreenState extends State<GameRateScreen> {
             padding: const EdgeInsets.all(16),
             child: gameRates == null
                 ? const Center(
-                    child: CircularProgressIndicator(color: Colors.red),
+                    child: CircularProgressIndicator(color: Colors.orange),
                   )
                 : SingleChildScrollView(
                     child: Column(

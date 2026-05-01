@@ -534,7 +534,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                                   value: _session,
                                   icon: const Icon(
                                     Icons.keyboard_arrow_down,
-                                    color: Colors.red,
+                                    color: Colors.orange,
                                   ),
                                   onChanged: _isApiCalling
                                       ? null
@@ -572,7 +572,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                                             }
                                           });
                                         },
-                                  activeColor: Colors.red,
+                                  activeColor: Colors.orange,
                                 ),
                                 Text(
                                   'SP',
@@ -597,7 +597,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                                             }
                                           });
                                         },
-                                  activeColor: Colors.red,
+                                  activeColor: Colors.orange,
                                 ),
                                 Text(
                                   'DP',
@@ -622,7 +622,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                                             }
                                           });
                                         },
-                                  activeColor: Colors.red,
+                                  activeColor: Colors.orange,
                                 ),
                                 Text(
                                   'TP',
@@ -649,7 +649,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                             height: 40,
                             child: TextField(
                               controller: _digitController,
-                              cursorColor: Colors.red,
+                              cursorColor: Colors.orange,
                               keyboardType: TextInputType.number,
                               inputFormatters: [
                                 LengthLimitingTextInputFormatter(1),
@@ -679,7 +679,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                                     Radius.circular(20),
                                   ),
                                   borderSide: BorderSide(
-                                    color: Colors.red,
+                                    color: Colors.orange,
                                     width: 2,
                                   ),
                                 ),
@@ -704,7 +704,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                             height: 40,
                             child: TextField(
                               controller: _pointsController,
-                              cursorColor: Colors.red,
+                              cursorColor: Colors.orange,
                               keyboardType: TextInputType.number,
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
@@ -734,7 +734,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                                     Radius.circular(20),
                                   ),
                                   borderSide: BorderSide(
-                                    color: Colors.red,
+                                    color: Colors.orange,
                                     width: 2,
                                   ),
                                 ),
@@ -756,7 +756,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: _isApiCalling
                                   ? Colors.grey
-                                  : Colors.red,
+                                  : Colors.orange,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
@@ -874,7 +874,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                                     IconButton(
                                       icon: const Icon(
                                         Icons.delete,
-                                        color: Colors.red,
+                                        color: Colors.orange,
                                       ),
                                       onPressed: _isApiCalling
                                           ? null
@@ -964,7 +964,7 @@ class _SpDpTpBoardScreenState extends State<SpDpTpBoardScreen> {
                             onPressed: canSubmit ? _confirm : null,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: canSubmit
-                                  ? Colors.red
+                                  ? Colors.orange
                                   : Colors.grey,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 24,

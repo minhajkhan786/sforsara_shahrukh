@@ -232,8 +232,8 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
     final pana = _panaCtrl.text.trim();
     final amt = _amountCtrl.text.trim();
 
-    if (!kSinglePana.contains(pana)) {
-      _showMsg('Please enter a valid Single Pana.', err: true);
+    if (pana.length != 3) {
+      _showMsg('Please enter a valid 3-digit Pana.', err: true);
       return;
     }
     final int? parsed = int.tryParse(amt);
@@ -502,7 +502,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
                           return TextFormField(
                             controller: textCtrl,
                             focusNode: focusNode,
-                            cursorColor: Colors.red,
+                            cursorColor: Colors.orange,
                             keyboardType: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
@@ -545,7 +545,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
                       width: 150,
                       child: TextFormField(
                         controller: _amountCtrl,
-                        cursorColor: Colors.red,
+                        cursorColor: Colors.orange,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
@@ -566,7 +566,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _isApiCalling
                               ? Colors.grey
-                              : Colors.red,
+                              : Colors.orange,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                           ),
@@ -677,7 +677,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
                                         child: IconButton(
                                           icon: const Icon(
                                             Icons.delete,
-                                            color: Colors.red,
+                                            color: Colors.orange,
                                             size: 20,
                                           ),
                                           onPressed: () => _removeBid(i),
@@ -719,7 +719,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: _isApiCalling
                                     ? Colors.grey
-                                    : Colors.red,
+                                    : Colors.orange,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -787,7 +787,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(30),
-      borderSide: const BorderSide(color: Colors.red, width: 2),
+      borderSide: const BorderSide(color: Colors.orange, width: 2),
     ),
   );
 
@@ -803,7 +803,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(30),
-      borderSide: const BorderSide(color: Colors.red, width: 2),
+      borderSide: const BorderSide(color: Colors.orange, width: 2),
     ),
   );
 
@@ -1303,7 +1303,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
 //           ),
 //           focusedBorder: OutlineInputBorder(
 //             borderRadius: BorderRadius.circular(30),
-//             borderSide: const BorderSide(color: Colors.red, width: 2),
+//             borderSide: const BorderSide(color: Colors.orange, width: 2),
 //           ),
 //         ),
 //         items: types
@@ -1334,7 +1334,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
 //           return TextFormField(
 //             controller: textCtrl,
 //             focusNode: focusNode,
-//             cursorColor: Colors.red,
+//             cursorColor: Colors.orange,
 //             keyboardType: TextInputType.number,
 //             decoration: InputDecoration(
 //               hintText: 'Bid Pana',
@@ -1354,7 +1354,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
 //               ),
 //               focusedBorder: OutlineInputBorder(
 //                 borderRadius: BorderRadius.circular(30),
-//                 borderSide: const BorderSide(color: Colors.red, width: 2),
+//                 borderSide: const BorderSide(color: Colors.orange, width: 2),
 //               ),
 //             ),
 //             style: GoogleFonts.poppins(fontSize: 14),
@@ -1399,7 +1399,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
 //       width: 150,
 //       child: TextFormField(
 //         controller: amountController,
-//         cursorColor: Colors.red,
+//         cursorColor: Colors.orange,
 //         keyboardType: TextInputType.number,
 //         decoration: InputDecoration(
 //           hintText: 'Enter Amount',
@@ -1419,7 +1419,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
 //           ),
 //           focusedBorder: OutlineInputBorder(
 //             borderRadius: BorderRadius.circular(30),
-//             borderSide: const BorderSide(color: Colors.red, width: 2),
+//             borderSide: const BorderSide(color: Colors.orange, width: 2),
 //           ),
 //         ),
 //         style: GoogleFonts.poppins(fontSize: 14),
@@ -1527,7 +1527,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
 //                       child: ElevatedButton(
 //                         onPressed: _addBid,
 //                         style: ElevatedButton.styleFrom(
-//                           backgroundColor: Colors.red,
+//                           backgroundColor: Colors.orange,
 //                           shape: RoundedRectangleBorder(
 //                             borderRadius: BorderRadius.circular(6),
 //                           ),
@@ -1601,7 +1601,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
 //                                         child: IconButton(
 //                                           icon: const Icon(
 //                                             Icons.delete,
-//                                             color: Colors.red,
+//                                             color: Colors.orange,
 //                                             size: 20,
 //                                           ),
 //                                           onPressed: () => _removeBid(index),
@@ -1678,7 +1678,7 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
 //                             child: ElevatedButton(
 //                               onPressed: _showBidConfirmationDialog,
 //                               style: ElevatedButton.styleFrom(
-//                                 backgroundColor: Colors.red,
+//                                 backgroundColor: Colors.orange,
 //                                 shape: RoundedRectangleBorder(
 //                                   borderRadius: BorderRadius.circular(8),
 //                                 ),

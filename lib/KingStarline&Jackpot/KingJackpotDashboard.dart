@@ -29,11 +29,15 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
   Map<String, String> _i18n = {};
   int _totalJodiElements = 0;
 
+  // Game rates data
+  Map<String, dynamic>? _gameRates;
+
   @override
   void initState() {
     super.initState();
     futureGameData = fetchGameData();
     _loadTranslations();
+    _fetchGameRates(); // Fetch game rates when initializing
   }
 
   String tr(String key) => _i18n[key] ?? key;
@@ -130,6 +134,47 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
     }
   }
 
+  // Fetch game rates from the API
+  Future<void> _fetchGameRates() async {
+    final storage = GetStorage();
+    final String? accessToken = storage.read('accessToken');
+
+    if (accessToken == null || accessToken.isEmpty) {
+      dev.log('Error: Access token not found. Cannot fetch game rates.');
+      return;
+    }
+
+    final url = Uri.parse('${Constant.apiEndpoint}game-rate');
+
+    try {
+      final response = await http.get(
+        url,
+        headers: {
+          'deviceId': storage.read('deviceId')?.toString() ?? 'unknown_device',
+          'deviceName':
+              storage.read('deviceName')?.toString() ?? 'unknown_model',
+          'accessStatus': '1',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $accessToken',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+        if (responseData['status'] == true && responseData['info'] != null) {
+          if (!mounted) return;
+          setState(() {
+            _gameRates = responseData['info'];
+          });
+        }
+      } else {
+        dev.log('Failed to load game rates: ${response.statusCode}');
+      }
+    } catch (e) {
+      dev.log('Exception during Game Rates API call: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -139,11 +184,16 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
           children: [
             _buildHeader(context),
             _buildChips(),
+            // Display game rates if available
+            if (_gameRates != null && _gameRates!['jackpotGameRate'] != null)
+              _buildGameRatesSection(_gameRates!['jackpotGameRate'])
+            else
+              const SizedBox(height: 5), // Space if no game rates
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: RefreshIndicator(
-                  color: Colors.red,
+                  color: Colors.orange,
                   onRefresh: () async {
                     setState(() => futureGameData = fetchGameData());
                     await futureGameData;
@@ -153,7 +203,9 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
                     builder: (context, snap) {
                       if (snap.connectionState == ConnectionState.waiting) {
                         return const Center(
-                          child: CircularProgressIndicator(color: Colors.red),
+                          child: CircularProgressIndicator(
+                            color: Colors.orange,
+                          ),
                         );
                       }
 
@@ -330,14 +382,14 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(40),
         border: Border.all(
-          color: isSelected ? Colors.red : Colors.black12,
+          color: isSelected ? Colors.orange : Colors.black12,
           width: 1,
         ),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: isSelected ? Colors.red : Colors.black87,
+          color: isSelected ? Colors.orange : Colors.black87,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -359,7 +411,7 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
     final canPlay = playStatus && !isClosedByText;
 
     final Color statusColor = isClosedByText
-        ? Colors.red
+        ? Colors.orange
         : (isRunningByText || canPlay)
         ? Colors.green
         : Colors.grey;
@@ -391,7 +443,7 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
                 (isClosedByText || !canPlay)
                     ? 'assets/images/ic_clock_closed.png'
                     : 'assets/images/ic_clock_active.png',
-                color: canPlay ? Colors.red : Colors.grey,
+                color: canPlay ? Colors.orange : Colors.grey,
                 height: 30,
               ),
             ],
@@ -404,7 +456,7 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
               child: Text(
                 result.trim(),
                 style: const TextStyle(
-                  color: Colors.redAccent,
+                  color: Colors.orangeAccent,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -481,7 +533,7 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 40, color: Colors.red),
+            const Icon(Icons.error_outline, size: 40, color: Colors.orange),
             const SizedBox(height: 12),
             Text(
               message,
@@ -491,10 +543,136 @@ class _KingJackpotDashboardState extends State<KingJackpotDashboard> {
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: onRetry,
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
               child: Text(tr('Retry')),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  // Build game rates section dynamically from API data
+  Widget _buildGameRatesSection(Map<String, dynamic> rates) {
+    // Convert map entries to list for easier manipulation
+    List<MapEntry<String, dynamic>> entries = rates.entries.toList();
+
+    // Create a list with exactly 4 items (pad with empty slots if needed)
+    List<MapEntry<String, dynamic>?> displayEntries = List.filled(4, null);
+
+    // Fill available entries (up to 4)
+    for (int i = 0; i < entries.length && i < 4; i++) {
+      displayEntries[i] = entries[i];
+    }
+
+    List<Widget> rows = [];
+
+    // Create 2 rows with 2 cards each
+    for (int rowIndex = 0; rowIndex < 2; rowIndex++) {
+      int startIndex = rowIndex * 2;
+
+      List<Widget> rowChildren = [];
+
+      // First card in row
+      if (displayEntries[startIndex] != null) {
+        String label = _formatLabel(displayEntries[startIndex]!.key);
+        rowChildren.add(
+          _buildInfoCard(label, displayEntries[startIndex]!.value.toString()),
+        );
+      } else {
+        rowChildren.add(_buildInfoCard('', ''));
+      }
+
+      // Spacing between cards
+      rowChildren.add(const SizedBox(width: 5));
+
+      // Second card in row
+      if (displayEntries[startIndex + 1] != null) {
+        String label = _formatLabel(displayEntries[startIndex + 1]!.key);
+        rowChildren.add(
+          _buildInfoCard(
+            label,
+            displayEntries[startIndex + 1]!.value.toString(),
+          ),
+        );
+      } else {
+        rowChildren.add(_buildInfoCard('', ''));
+      }
+
+      rows.add(Row(children: rowChildren));
+      rows.add(const SizedBox(height: 5));
+    }
+
+    return Column(children: rows);
+  }
+
+  // Format labels for game rates
+  String _formatLabel(String key) {
+    switch (key) {
+      case 'singleDigit':
+        return 'Single Digit';
+      case 'jodi':
+        return 'Jodi';
+      case 'singlePanna':
+        return 'Single Pana';
+      case 'doublePanna':
+        return 'Double Pana';
+      case 'triplePanna':
+        return 'Triple Pana';
+      default:
+        return key;
+    }
+  }
+
+  // Build info card for game rates
+  Widget _buildInfoCard(String title, String value) {
+    // Handle empty cards
+    if (title.isEmpty && value.isEmpty) {
+      return Expanded(
+        child: Card(
+          color: Colors.transparent,
+          elevation: 0,
+          child: Container(),
+        ),
+      );
+    }
+
+    return Expanded(
+      child: Card(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+        elevation: 2,
+        shadowColor: Colors.black.withOpacity(0.05),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  title,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.grey[700],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  value,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.orange,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -42,10 +42,10 @@ class _ChartScreenState extends State<ChartScreen> {
 
   Future<void> fetchGames() async {
     final url = '${Constant.apiEndpoint}chart-game-list';
-    final String accessToken = GetStorage().read('accessToken');
-    final String registerId = GetStorage().read('registerId');
-    final String deviceId = GetStorage().read('deviceId');
-    final String deviceName = GetStorage().read('deviceName');
+    final String accessToken = GetStorage().read('accessToken') ?? "";
+    final String registerId = GetStorage().read('registerId') ?? "";
+    final String deviceId = GetStorage().read('deviceId') ?? "";
+    final String deviceName = GetStorage().read('deviceName') ?? "";
 
     try {
       final response = await http.get(
@@ -60,9 +60,16 @@ class _ChartScreenState extends State<ChartScreen> {
       );
 
       if (response.statusCode == 200) {
+        print("RAW RESPONSE: ${response.body}");
+
+      //  final jsonData = json.decode(response.body);
+
+
+       // final List gamesJson = jsonData['info'];
+       // print("INFO LIST: $gamesJson");
         final jsonData = json.decode(response.body);
         final List gamesJson = jsonData['info'];
-
+        print("DECODED JSON: $jsonData");
         final games = gamesJson.map((e) => Game.fromJson(e)).toList();
 
         setState(() {

@@ -254,7 +254,7 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
       return;
     }
 
-    if (panna.length != 3 || !_allPannas.contains(panna)) {
+    if (panna.length != 3) {
       _showMessage('Valid 3-digit Panna do (e.g. 119).', isError: true);
       return;
     }
@@ -528,7 +528,7 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _isApiCalling
                                 ? Colors.grey
-                                : Colors.red,
+                                : Colors.orange,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
                             ),
@@ -650,7 +650,7 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
                                     IconButton(
                                       icon: const Icon(
                                         Icons.delete,
-                                        color: Colors.red,
+                                        color: Colors.orange,
                                       ),
                                       onPressed: _isApiCalling
                                           ? null
@@ -701,7 +701,7 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
           width: 150,
           height: 40,
           child: TextField(
-            cursorColor: Colors.red,
+            cursorColor: Colors.orange,
             controller: c,
             keyboardType: TextInputType.number,
             inputFormatters: [
@@ -724,7 +724,7 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
               ),
               focusedBorder: const OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(20)),
-                borderSide: BorderSide(color: Colors.red, width: 2),
+                borderSide: BorderSide(color: Colors.orange, width: 2),
               ),
             ),
           ),
@@ -780,11 +780,11 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
                   ),
                   focusedBorder: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(20)),
-                    borderSide: BorderSide(color: Colors.red, width: 2),
+                    borderSide: BorderSide(color: Colors.orange, width: 2),
                   ),
                   suffixIcon: const Icon(
                     Icons.arrow_forward,
-                    color: Colors.red,
+                    color: Colors.orange,
                     size: 20,
                   ),
                 ),
@@ -860,7 +860,7 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: (_isApiCalling || _bids.isEmpty)
                   ? Colors.grey
-                  : Colors.red,
+                  : Colors.orange,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),

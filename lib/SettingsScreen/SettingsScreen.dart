@@ -143,7 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.red,
+        color: Colors.orange,
         borderRadius: BorderRadius.circular(12), // <-- corner radius added here
       ),
       child: Center(

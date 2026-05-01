@@ -58,8 +58,8 @@ class StarlineBidService {
 
     // Only endpoint changes
     final apiUrl = market == Market.starline
-        ? '${Constant.apiEndpoint}place-starline-bid'
-        : '${Constant.apiEndpoint}place-jackpot-bid';
+        ?'${Constant.apiEndpoint}place-starline-bid'
+        :'${Constant.apiEndpoint}place-jackpot-bid';
 
     // Headers exactly like Postman
     final headers = <String, String>{

@@ -462,7 +462,7 @@ class _DPMotorsBetScreenState extends State<DPMotorsBetScreen> {
                         height: 45,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red,
+                            backgroundColor: Colors.orange,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
                             ),
@@ -555,7 +555,7 @@ class _DPMotorsBetScreenState extends State<DPMotorsBetScreen> {
                                   IconButton(
                                     icon: const Icon(
                                       Icons.delete,
-                                      color: Colors.red,
+                                      color: Colors.orange,
                                     ),
                                     onPressed: _isApiCalling
                                         ? null
@@ -639,7 +639,7 @@ class _DPMotorsBetScreenState extends State<DPMotorsBetScreen> {
                               : null,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: canSubmitAny
-                                ? Colors.red
+                                ? Colors.orange
                                 : Colors.grey,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
@@ -759,7 +759,7 @@ class _DPMotorsBetScreenState extends State<DPMotorsBetScreen> {
       height: 35,
       child: TextFormField(
         controller: bidController,
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         keyboardType: TextInputType.number,
         style: GoogleFonts.poppins(fontSize: 14),
         inputFormatters: [
@@ -786,7 +786,7 @@ class _DPMotorsBetScreenState extends State<DPMotorsBetScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
+            borderSide: const BorderSide(color: Colors.orange, width: 2),
           ),
         ),
       ),
@@ -799,7 +799,7 @@ class _DPMotorsBetScreenState extends State<DPMotorsBetScreen> {
       height: 35,
       child: TextFormField(
         controller: c,
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         keyboardType: TextInputType.number,
         style: GoogleFonts.poppins(fontSize: 14),
         inputFormatters: [
@@ -826,7 +826,7 @@ class _DPMotorsBetScreenState extends State<DPMotorsBetScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.red, width: 2),
+            borderSide: const BorderSide(color: Colors.orange, width: 2),
           ),
         ),
       ),

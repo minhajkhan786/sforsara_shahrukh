@@ -474,7 +474,7 @@ class _OddEvenBoardScreenState extends State<OddEvenBoardScreen> {
                                 value: _selectedLataDayType,
                                 icon: const Icon(
                                   Icons.keyboard_arrow_down,
-                                  color: Colors.red,
+                                  color: Colors.orange,
                                 ),
                                 onChanged: (v) => setState(() {
                                   _selectedLataDayType = v;
@@ -502,7 +502,7 @@ class _OddEvenBoardScreenState extends State<OddEvenBoardScreen> {
                                   _clearMessage();
                                 });
                               },
-                              activeColor: Colors.red,
+                              activeColor: Colors.orange,
                               contentPadding: EdgeInsets.zero,
                             ),
                           ),
@@ -517,7 +517,7 @@ class _OddEvenBoardScreenState extends State<OddEvenBoardScreen> {
                                   _clearMessage();
                                 });
                               },
-                              activeColor: Colors.red,
+                              activeColor: Colors.orange,
                               contentPadding: EdgeInsets.zero,
                             ),
                           ),
@@ -556,7 +556,7 @@ class _OddEvenBoardScreenState extends State<OddEvenBoardScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: _isApiCalling
                                     ? Colors.grey
-                                    : Colors.red,
+                                    : Colors.orange,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 12,
                                 ),
@@ -692,7 +692,7 @@ class _OddEvenBoardScreenState extends State<OddEvenBoardScreen> {
         border: Border.all(color: Colors.grey[300]!),
       ),
       child: TextField(
-        cursorColor: Colors.red,
+        cursorColor: Colors.orange,
         controller: controller,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -747,7 +747,7 @@ class _OddEvenBoardScreenState extends State<OddEvenBoardScreen> {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
+              icon: const Icon(Icons.delete, color: Colors.orange),
               onPressed: () => _deleteEntry(index),
             ),
           ],
@@ -800,7 +800,7 @@ class _OddEvenBoardScreenState extends State<OddEvenBoardScreen> {
           ElevatedButton(
             onPressed: canSubmit ? _showConfirmationDialog : null,
             style: ElevatedButton.styleFrom(
-              backgroundColor: canSubmit ? Colors.red : Colors.grey,
+              backgroundColor: canSubmit ? Colors.orange : Colors.grey,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),

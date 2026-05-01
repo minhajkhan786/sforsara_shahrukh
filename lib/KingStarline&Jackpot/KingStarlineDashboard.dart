@@ -103,11 +103,15 @@ class _KingStarlineDashboardScreenState
   // Non-nullable registeredId (loaded from local storage)
   String _registeredId = '';
 
+  // Game rates data
+  Map<String, dynamic>? _gameRates;
+
   @override
   void initState() {
     super.initState();
     _loadAuthData();
     _fetchGameList();
+    _fetchGameRates(); // Fetch game rates when initializing
   }
 
   void _loadAuthData() {
@@ -245,6 +249,45 @@ class _KingStarlineDashboardScreenState
         _errorMessage = 'An error occurred: $e';
         _isLoading = false;
       });
+    }
+  }
+
+  // Fetch game rates from the API
+  Future<void> _fetchGameRates() async {
+    final String? accessToken = _storage.read('accessToken');
+    
+    if (accessToken == null || accessToken.isEmpty) {
+      log('Error: Access token not found. Cannot fetch game rates.');
+      return;
+    }
+
+    final url = Uri.parse('${Constant.apiEndpoint}game-rate');
+    
+    try {
+      final response = await http.get(
+        url,
+        headers: {
+          'deviceId': _storage.read('deviceId')?.toString() ?? 'unknown_device',
+          'deviceName': _storage.read('deviceName')?.toString() ?? 'unknown_model',
+          'accessStatus': '1',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $accessToken',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+        if (responseData['status'] == true && responseData['info'] != null) {
+          if (!mounted) return;
+          setState(() {
+            _gameRates = responseData['info'];
+          });
+        }
+      } else {
+        log('Failed to load game rates: ${response.statusCode}');
+      }
+    } catch (e) {
+      log('Exception during Game Rates API call: $e');
     }
   }
 
@@ -386,21 +429,30 @@ class _KingStarlineDashboardScreenState
               padding: const EdgeInsets.symmetric(horizontal: 5.0),
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      _buildInfoCard('Single Digit', '10-100'),
-                      const SizedBox(width: 5),
-                      _buildInfoCard('Double Pana', '10-3200'),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      _buildInfoCard('Single Pana', '10-1600'),
-                      const SizedBox(width: 10),
-                      _buildInfoCard('Triple Pana', '10-10000'),
-                    ],
-                  ),
+                  // Display game rates if available
+                  if (_gameRates != null && _gameRates!['starlineGameRate'] != null)
+                    _buildGameRatesSection(_gameRates!['starlineGameRate'])
+                  else
+                    // Fallback to static cards if API data is not available
+                    Column(
+                      children: [
+                        Row(
+                          children: [
+                            _buildInfoCard('Single Digit', '10-100'),
+                            const SizedBox(width: 5),
+                            _buildInfoCard('Double Pana', '10-3200'),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Row(
+                          children: [
+                            _buildInfoCard('Single Pana', '10-1600'),
+                            const SizedBox(width: 5), // Changed from 10 to 5 for consistency
+                            _buildInfoCard('Triple Pana', '10-10000'),
+                          ],
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -408,7 +460,7 @@ class _KingStarlineDashboardScreenState
             if (_isLoading)
               const Expanded(
                 child: Center(
-                  child: CircularProgressIndicator(color: Colors.red),
+                  child: CircularProgressIndicator(color: Colors.orange),
                 ),
               )
             else if (_errorMessage.isNotEmpty)
@@ -417,7 +469,10 @@ class _KingStarlineDashboardScreenState
                   child: Text(
                     _errorMessage,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.red.shade700, fontSize: 16),
+                    style: TextStyle(
+                      color: Colors.orange.shade700,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               )
@@ -438,7 +493,81 @@ class _KingStarlineDashboardScreenState
     );
   }
 
+  // Build game rates section dynamically from API data
+  Widget _buildGameRatesSection(Map<String, dynamic> rates) {
+    // Convert map entries to list for easier manipulation
+    List<MapEntry<String, dynamic>> entries = rates.entries.toList();
+    
+    // Create a list with exactly 4 items (pad with empty slots if needed)
+    List<MapEntry<String, dynamic>?> displayEntries = List.filled(4, null);
+    
+    // Fill available entries (up to 4)
+    for (int i = 0; i < entries.length && i < 4; i++) {
+      displayEntries[i] = entries[i];
+    }
+    
+    List<Widget> rows = [];
+    
+    // Create 2 rows with 2 cards each
+    for (int rowIndex = 0; rowIndex < 2; rowIndex++) {
+      int startIndex = rowIndex * 2;
+      
+      List<Widget> rowChildren = [];
+      
+      // First card in row
+      if (displayEntries[startIndex] != null) {
+        String label = _formatLabel(displayEntries[startIndex]!.key);
+        rowChildren.add(_buildInfoCard(label, displayEntries[startIndex]!.value.toString()));
+      } else {
+        rowChildren.add(_buildInfoCard('', ''));
+      }
+      
+      // Spacing between cards
+      rowChildren.add(const SizedBox(width: 5));
+      
+      // Second card in row
+      if (displayEntries[startIndex + 1] != null) {
+        String label = _formatLabel(displayEntries[startIndex + 1]!.key);
+        rowChildren.add(_buildInfoCard(label, displayEntries[startIndex + 1]!.value.toString()));
+      } else {
+        rowChildren.add(_buildInfoCard('', ''));
+      }
+      
+      rows.add(Row(children: rowChildren));
+      rows.add(const SizedBox(height: 5));
+    }
+    
+    return Column(children: rows);
+  }
+
+  // Format labels for game rates
+  String _formatLabel(String key) {
+    switch (key) {
+      case 'singleDigit':
+        return 'Single Digit';
+      case 'singlePanna':
+        return 'Single Pana';
+      case 'doublePanna':
+        return 'Double Pana';
+      case 'triplePanna':
+        return 'Triple Pana';
+      default:
+        return key;
+    }
+  }
+
   Widget _buildInfoCard(String title, String value) {
+    // Handle empty cards
+    if (title.isEmpty && value.isEmpty) {
+      return Expanded(
+        child: Card(
+          color: Colors.transparent,
+          elevation: 0,
+          child: Container(),
+        ),
+      );
+    }
+    
     return Expanded(
       child: Card(
         color: Colors.white,
@@ -455,7 +584,7 @@ class _KingStarlineDashboardScreenState
                   title,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w500,
                     color: Colors.grey[700],
                   ),
@@ -469,7 +598,7 @@ class _KingStarlineDashboardScreenState
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.red,
+                    color: Colors.orange,
                   ),
                 ),
               ),
@@ -499,7 +628,7 @@ class _KingStarlineDashboardScreenState
                   game.isClosed
                       ? 'assets/images/ic_clock_closed.png'
                       : 'assets/images/ic_clock_active.png',
-                  color: game.isClosed ? Colors.grey[600] : Colors.red[700],
+                  color: game.isClosed ? Colors.grey[600] : Colors.orange[700],
                   height: 38,
                 ),
                 const SizedBox(width: 15),
@@ -521,7 +650,7 @@ class _KingStarlineDashboardScreenState
                         style: TextStyle(
                           fontSize: 13,
                           color: game.isClosed
-                              ? Colors.red[700]
+                              ? Colors.orange[700]
                               : Colors.green[700],
                           fontWeight: FontWeight.w500,
                         ),
@@ -541,7 +670,7 @@ class _KingStarlineDashboardScreenState
                   child: Text(
                     game.result,
                     style: const TextStyle(
-                      color: Colors.red,
+                      color: Colors.orange,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -558,7 +687,7 @@ class _KingStarlineDashboardScreenState
                         width: 45,
                         height: 45,
                         decoration: const BoxDecoration(
-                          color: Colors.red,
+                          color: Colors.orange,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(

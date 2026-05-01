@@ -45,9 +45,7 @@ class _WithdrawalHistoryPageState extends State<WithdrawalHistoryPage> {
   Future<List<WithdrawalItem>> fetchWithdrawals() async {
     if (accessToken.isEmpty || registerId.isEmpty) {
       print('Access Token or Register ID is empty. Skipping API call.');
-      return Future.value(
-        [],
-      ); // Return an empty list if credentials are not available
+      return [];
     }
 
     final url = Uri.parse(apiUrl);
@@ -64,61 +62,40 @@ class _WithdrawalHistoryPageState extends State<WithdrawalHistoryPage> {
       'recordLimit': 10,
     });
 
-    print('Fetching withdrawals from URL: $url');
-    print('Request Headers: $headers');
-    print('Request Body: $body');
-
     try {
       final response = await http.post(url, headers: headers, body: body);
 
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseData = json.decode(response.body);
-        print('API Response Status Code: ${response.statusCode}');
-        print('API Response Body: ${response.body}'); // Log the full response
+      print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}");
 
-        // **CRITICAL FIX:** Updated based on your Postman response.
-        // Data is now under 'info' key, and the list is under 'list' within 'info'.
-        if (responseData.containsKey('info') &&
-            responseData['info'] is Map &&
-            responseData['info'].containsKey('list') &&
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = jsonDecode(response.body);
+
+        // CASE 1: No record found
+        if (responseData['status'] == false ||
+            responseData['info'] == "" ||
+            responseData['info'] == null) {
+          print("No record found. Returning empty list.");
+          return [];
+        }
+
+        // CASE 2: When info contains list
+        if (responseData['info'] is Map &&
             responseData['info']['list'] is List) {
-          final List<dynamic> withdrawalListJson = responseData['info']['list'];
-          if (withdrawalListJson.isEmpty) {
-            print('Withdrawal history list is empty.');
-          }
-          return withdrawalListJson
-              .map((json) => WithdrawalItem.fromJson(json))
+          return (responseData['info']['list'] as List)
+              .map((e) => WithdrawalItem.fromJson(e))
               .toList();
-        } else {
-          print(
-            'API response structure unexpected. Missing "info" or "list" key: $responseData',
-          );
-          throw Exception(
-            'Unexpected API response structure for withdrawal history. Check "info" and "list" keys.',
-          );
         }
+
+        // If structure unexpected
+        print("Unexpected response structure: $responseData");
+        return [];
       } else {
-        print('Failed to load withdrawals: ${response.statusCode}');
-        print('Response body: ${response.body}');
-        if (response.statusCode == 401) {
-          throw Exception('Authentication failed. Please log in again.');
-        } else if (response.statusCode == 404) {
-          throw Exception('API endpoint not found.');
-        } else if (response.statusCode >= 500) {
-          throw Exception(
-            'Server error (${response.statusCode}). Please try again later.',
-          );
-        } else {
-          throw Exception(
-            'Failed to load withdrawal history: ${response.statusCode}',
-          );
-        }
+        throw Exception("Server error: ${response.statusCode}");
       }
     } catch (e) {
-      print('Error fetching withdrawals: $e');
-      throw Exception(
-        'Failed to connect to the server. Please check your internet connection and server status.',
-      );
+      print("ERROR: $e");
+      return [];
     }
   }
 
@@ -148,7 +125,7 @@ class _WithdrawalHistoryPageState extends State<WithdrawalHistoryPage> {
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
-                child: CircularProgressIndicator(color: Colors.red),
+                child: CircularProgressIndicator(color: Colors.orange),
               );
             } else if (snapshot.hasError) {
               return Center(
@@ -157,7 +134,7 @@ class _WithdrawalHistoryPageState extends State<WithdrawalHistoryPage> {
                   child: Text(
                     'Error: ${snapshot.error.toString()}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.red),
+                    style: const TextStyle(color: Colors.orange),
                   ),
                 ),
               );
@@ -208,8 +185,8 @@ class _WithdrawalHistoryPageState extends State<WithdrawalHistoryPage> {
                                       ? Colors.green
                                       : item.statusText.toLowerCase() ==
                                             'pending'
-                                      ? Colors.red
-                                      : Colors.red,
+                                      ? Colors.orange
+                                      : Colors.orange,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -221,8 +198,8 @@ class _WithdrawalHistoryPageState extends State<WithdrawalHistoryPage> {
                                         ? Colors.green
                                         : item.statusText.toLowerCase() ==
                                               'pending'
-                                        ? Colors.red
-                                        : Colors.red,
+                                        ? Colors.orange
+                                        : Colors.orange,
                                   ),
                                 ),
                               ],

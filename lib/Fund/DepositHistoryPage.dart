@@ -46,7 +46,7 @@ class _DepositHistoryPageState extends State<DepositHistoryPage> {
   }
 
   Future<List<DepositHistoryItem>> fetchDepositHistory() async {
-    final uri = Uri.parse('https://sara777.win/api/v1/deposit-fund-history');
+    final uri = Uri.parse('https://panel.sara777.run/api/v1/deposit-fund-history');
 
     final requestBody = jsonEncode({
       'registerId': registerId,
@@ -117,7 +117,7 @@ class _DepositHistoryPageState extends State<DepositHistoryPage> {
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
-                child: CircularProgressIndicator(color: Colors.red),
+                child: CircularProgressIndicator(color: Colors.orange),
               );
             } else if (snapshot.hasError) {
               return Center(child: Text('Error: ${snapshot.error}'));
@@ -141,11 +141,11 @@ class _DepositHistoryPageState extends State<DepositHistoryPage> {
                   statusColor = Colors.green;
                   statusIcon = Icons.check_circle;
                 } else if (item.statusText.toLowerCase() == 'pending') {
-                  statusColor = Colors.red;
+                  statusColor = Colors.orange;
                   statusIcon = Icons.access_time;
                 } else if (item.statusText.toLowerCase() == 'failed' ||
                     item.statusText.toLowerCase() == 'rejected') {
-                  statusColor = Colors.red;
+                  statusColor = Colors.orange;
                   statusIcon = Icons.cancel;
                 }
 

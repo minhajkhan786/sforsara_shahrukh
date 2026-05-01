@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
-import 'package:new_sara/login/VerifyMobileScreen.dart'; // Ensure this import path is correct
+import 'dart:developer'; // Added for logging
+import 'package:new_sara/login/HomeScreen/HomeScreen.dart'; // Import HomeScreen
 
 import '../../../ulits/ColorsR.dart'; // Ensure this import path is correct
 import '../../Helper/Toast.dart'; // Ensure this import path is correct
@@ -19,6 +20,7 @@ class SetPinScreen extends StatefulWidget {
 
 class _SetPinScreenState extends State<SetPinScreen> {
   final TextEditingController mpinController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
   final storage = GetStorage();
   bool isLoading = false;
 
@@ -36,54 +38,68 @@ class _SetPinScreenState extends State<SetPinScreen> {
     }
 
     final mobile = storage.read('mobile');
-    if (mobile == null || mobile.toString().isEmpty) {
-      popToast("Mobile number not found", 4, Colors.white, ColorsR.appColorRed);
+    final username = storage.read('username');
+    final password = storage.read('password');
+
+    if (mobile == null || username == null || password == null) {
+      popToast("Missing registration data", 4, Colors.white, ColorsR.appColorRed);
       return;
     }
 
     setState(() => isLoading = true);
 
     try {
+      storage.write('user_mpin', pin);
+
+      final Uri url = Uri.parse('${Constant.apiEndpoint}user-register');
+      final Map<String, dynamic> requestBody = {
+        "fullName": username,
+        "mobileNo": int.tryParse(mobile.toString()) ?? mobile,
+        "password": password,
+        "password_confirmation": password,
+        "security_pin": int.tryParse(pin),
+      };
+
       final response = await http.post(
-        Uri.parse('${Constant.apiEndpoint}send-otp'),
+        url,
         headers: {
           'deviceId': 'qwert',
           'deviceName': 'sm2233',
           'accessStatus': '1',
           'Content-Type': 'application/json',
         },
-        body: jsonEncode({"mobileNo": int.tryParse(mobile)}),
+        body: jsonEncode(requestBody),
       );
 
+      log("📥 Register response: ${response.body}");
       final json = jsonDecode(response.body);
 
-      print("Raw response body: ${response.body}");
-
-      if (response.statusCode == 200 && json['status'] == true) {
-        /// Store PIN temporarily for verification screen
-        storage.write('user_mpin', pin);
-
-        popToast("OTP sent successfully", 2, Colors.white, Colors.green);
-
-        // It's generally better to navigate after the toast disappears or immediately
-        // if the toast is non-blocking. A Future.delayed of 500ms is fine for UX.
-        Future.delayed(const Duration(milliseconds: 500), () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const VerifyMobileScreen()),
-          );
-        });
-      } else {
-        popToast(
-          json['message'] ?? "Failed to send OTP",
-          4,
-          Colors.white,
-          ColorsR.appColorRed,
+      if (json['status'] == true) {
+         if (json.containsKey('info') && json['info'] != null) {
+           final info = json['info'];
+           storage.write('accessToken', info['accessToken']);
+           storage.write('registerId', info['registerId']);
+         }
+         
+         popToast(json['msg'] ?? "Registration Successful", 2, Colors.white, Colors.green);
+         
+         Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          (route) => false,
         );
+      } else {
+        popToast(json['msg'] ?? "Registration failed", 4, Colors.white, ColorsR.appColorRed);
       }
+
     } catch (e) {
+      log("❌ Register error: $e");
+      String friendlyMsg = "Something went wrong. Please try again.";
+      if (e.toString().contains('SocketException')) {
+        friendlyMsg = "No internet connection. Please check and try again.";
+      }
       popToast(
-        "Something went wrong: $e",
+        friendlyMsg,
         4,
         Colors.white,
         ColorsR.appColorRed,
@@ -93,9 +109,11 @@ class _SetPinScreenState extends State<SetPinScreen> {
     }
   }
 
+
   @override
   void dispose() {
     mpinController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
@@ -104,7 +122,6 @@ class _SetPinScreenState extends State<SetPinScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        // <--- Add SingleChildScrollView here
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -113,7 +130,7 @@ class _SetPinScreenState extends State<SetPinScreen> {
               children: [
                 Row(
                   children: [
-                    Container(width: 6, height: 40, color: Colors.red),
+                    Container(width: 6, height: 40, color: Colors.orange),
                     const SizedBox(width: 8),
                     Text(
                       "SET YOUR\nPIN",
@@ -135,7 +152,7 @@ class _SetPinScreenState extends State<SetPinScreen> {
                 ),
                 const SizedBox(height: 40),
                 const Text(
-                  "Enter New mPin",
+                  "Enter New Security PIN",
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.black87,
@@ -148,25 +165,51 @@ class _SetPinScreenState extends State<SetPinScreen> {
                   keyboardType: TextInputType.number,
                   obscureText: true,
                   maxLength: 4,
-                  cursorColor: Colors.red,
+                  cursorColor: Colors.orange,
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: Colors.grey.shade200,
-                    counterText:
-                        '', // Remove the character counter below the TextField
+                    counterText: '',
+                    hintText: "Enter 4 digit PIN",
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide.none,
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                // const SizedBox(height: 24),
+                // const Text(
+                //   "Enter Password",
+                //   style: TextStyle(
+                //     fontSize: 14,
+                //     color: Colors.black87,
+                //     fontWeight: FontWeight.w500,
+                //   ),
+                // ),
+                // const SizedBox(height: 8),
+                // TextField(
+                //   controller: passwordController,
+                //   keyboardType: TextInputType.text,
+                //   obscureText: true,
+                //   cursorColor: Colors.orange,
+                //   decoration: InputDecoration(
+                //     filled: true,
+                //     fillColor: Colors.grey.shade200,
+                //     counterText: '',
+                //     hintText: "Enter your password",
+                //     border: OutlineInputBorder(
+                //       borderRadius: BorderRadius.circular(8),
+                //       borderSide: BorderSide.none,
+                //     ),
+                //   ),
+                // ),
+                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: isLoading ? null : _onSetPinPressed,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
+                      backgroundColor: Colors.orange,
                       foregroundColor: Colors
                           .white, // Changed from Colors.black to white for better contrast with amber background
                       padding: const EdgeInsets.symmetric(vertical: 14),
