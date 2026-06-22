@@ -10,6 +10,8 @@ import 'package:new_sara/login/HomeScreen/HomeScreen.dart'; // Import HomeScreen
 import '../../../ulits/ColorsR.dart'; // Ensure this import path is correct
 import '../../Helper/Toast.dart'; // Ensure this import path is correct
 import '../ulits/Constents.dart'; // Ensure this import path is correct
+import '../components/CustomButton.dart';
+import '../components/CustomInputField.dart';
 
 class SetPinScreen extends StatefulWidget {
   const SetPinScreen({super.key});
@@ -23,17 +25,20 @@ class _SetPinScreenState extends State<SetPinScreen> {
   final TextEditingController passwordController = TextEditingController();
   final storage = GetStorage();
   bool isLoading = false;
+  String? pinError;
 
   void _onSetPinPressed() async {
     final pin = mpinController.text.trim();
 
-    if (pin.isEmpty || pin.length != 4 || !RegExp(r'^\d{4}$').hasMatch(pin)) {
-      popToast(
-        "Please enter a valid 4-digit PIN",
-        4,
-        Colors.white,
-        ColorsR.appColorRed,
-      );
+    setState(() {
+      if (pin.isEmpty || pin.length != 4 || !RegExp(r'^\d{4}$').hasMatch(pin)) {
+        pinError = "Please enter a valid 4-digit PIN";
+      } else {
+        pinError = null;
+      }
+    });
+
+    if (pinError != null) {
       return;
     }
 
@@ -124,21 +129,45 @@ class _SetPinScreenState extends State<SetPinScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Container(width: 6, height: 40, color: Colors.orange),
-                    const SizedBox(width: 8),
-                    Text(
-                      "SET YOUR\nPIN",
-                      style: GoogleFonts.poppins(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.black87,
-                        height: 1.2,
+                    Container(
+                      width: 8,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF9B233), // Golden bar
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'SET YOUR',
+                            style: GoogleFonts.poppins(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF555555), // Dark grey
+                              height: 1.2,
+                            ),
+                          ),
+                          Text(
+                            'PIN',
+                            style: GoogleFonts.poppins(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF555555), // Dark grey
+                              height: 1.2,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -147,87 +176,40 @@ class _SetPinScreenState extends State<SetPinScreen> {
                 Center(
                   child: Image.asset(
                     'assets/images/set_mpin_avatar.png',
-                    height: 200,
+                    height: 220,
                   ),
                 ),
                 const SizedBox(height: 40),
                 const Text(
-                  "Enter New Security PIN",
+                  "Enter New mPin",
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.black87,
+                    color: Colors.black54,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(height: 8),
-                TextField(
+                CustomInputField(
                   controller: mpinController,
-                  keyboardType: TextInputType.number,
+                  hintText: "Enter 4 digit PIN",
                   obscureText: true,
+                  keyboardType: TextInputType.number,
                   maxLength: 4,
-                  cursorColor: Colors.orange,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: Colors.grey.shade200,
-                    counterText: '',
-                    hintText: "Enter 4 digit PIN",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
+                  showBadge: false,
+                  errorText: pinError,
+                  onChanged: (value) {
+                    if (pinError != null) {
+                      setState(() {
+                        pinError = null;
+                      });
+                    }
+                  },
                 ),
-                // const SizedBox(height: 24),
-                // const Text(
-                //   "Enter Password",
-                //   style: TextStyle(
-                //     fontSize: 14,
-                //     color: Colors.black87,
-                //     fontWeight: FontWeight.w500,
-                //   ),
-                // ),
-                // const SizedBox(height: 8),
-                // TextField(
-                //   controller: passwordController,
-                //   keyboardType: TextInputType.text,
-                //   obscureText: true,
-                //   cursorColor: Colors.orange,
-                //   decoration: InputDecoration(
-                //     filled: true,
-                //     fillColor: Colors.grey.shade200,
-                //     counterText: '',
-                //     hintText: "Enter your password",
-                //     border: OutlineInputBorder(
-                //       borderRadius: BorderRadius.circular(8),
-                //       borderSide: BorderSide.none,
-                //     ),
-                //   ),
-                // ),
-                 const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: isLoading ? null : _onSetPinPressed,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      foregroundColor: Colors
-                          .white, // Changed from Colors.black to white for better contrast with amber background
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                    child: isLoading
-                        ? const CircularProgressIndicator(color: Colors.black)
-                        : const Text(
-                            "SET PIN",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                  ),
+                const SizedBox(height: 40),
+                CustomButton(
+                  text: "SET PIN",
+                  onPressed: _onSetPinPressed,
+                  isLoading: isLoading,
                 ),
               ],
             ),

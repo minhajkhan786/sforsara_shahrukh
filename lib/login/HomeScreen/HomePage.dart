@@ -15,8 +15,6 @@ import 'package:new_sara/game/GameScreen.dart';
 import 'package:new_sara/ulits/Constents.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-
-
 // Placeholder for TranslationHelper
 class TranslationHelper {
   static Future<String> translate(String text, String lang) async {
@@ -339,7 +337,10 @@ class _HomePageState extends State<HomePage> {
                 return Container(
                   color: Colors.grey.shade300,
                   child: ListView(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
                     children: [
                       const SizedBox(height: 5),
 
@@ -362,8 +363,8 @@ class _HomePageState extends State<HomePage> {
                                       List.filled(10, '\t').join(),
                                   style: GoogleFonts.poppins(
                                     color: Colors.red,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 22,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 19,
                                   ),
                                   scrollAxis: Axis.horizontal,
                                   blankSpace: 50.0,
@@ -375,13 +376,13 @@ class _HomePageState extends State<HomePage> {
                           },
                         ),
 
-                      if (acc) const SizedBox(height: 12),
+                      if (acc) const SizedBox(height: 5),
 
                       // Category Buttons
                       if (acc)
                         Row(
                           children: [
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 2),
                             Expanded(
                               child: _CustomCategoryButton(
                                 title: _t("KING STARLINE"),
@@ -395,7 +396,7 @@ class _HomePageState extends State<HomePage> {
                                 },
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             Expanded(
                               child: _CustomCategoryButton(
                                 title: _t("King Jackpot"),
@@ -408,11 +409,11 @@ class _HomePageState extends State<HomePage> {
                                 },
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 2),
                           ],
                         ),
 
-                      if (acc) const SizedBox(height: 16),
+                      if (acc) const SizedBox(height: 5),
 
                       // Contact row
                       if (acc)
@@ -439,9 +440,11 @@ class _HomePageState extends State<HomePage> {
                                 );
                               }
                               return Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
+                                  const SizedBox(width: 6),
                                   _ContactItem(contactData.whatsappNo ?? 'N/A'),
-                                  const Spacer(),
+                                  const SizedBox(width: 16),
                                   _ContactItem(contactData.mobileNo ?? 'N/A'),
                                 ],
                               );
@@ -452,7 +455,7 @@ class _HomePageState extends State<HomePage> {
                           },
                         ),
 
-                      if (acc) const SizedBox(height: 16),
+                      if (acc) const SizedBox(height: 6),
 
                       // Game Cards (always visible as per your original code)
                       ...results.map(
@@ -503,37 +506,35 @@ class _CustomCategoryButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.orange,
-          borderRadius: BorderRadius.circular(20),
+          color: const Color(0xFFF9B233), // Golden brand color
+          borderRadius: BorderRadius.circular(25),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 28,
-              height: 28,
+              width: 30,
+              height: 32,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.play_arrow,
-                color: Colors.grey.shade600,
-                size: 18,
-              ),
+              child: const Icon(Icons.play_arrow, color: Colors.grey, size: 18),
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
-                title.toUpperCase(),
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: Colors.black,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title.toUpperCase(),
+                  style: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15.5,
+                    color: Colors.black,
+                  ),
                 ),
               ),
             ),
@@ -551,6 +552,7 @@ class _ContactItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final displayNumber = number.replaceAll('+', '').trim();
     return GestureDetector(
       onTap: () async {
         final cleanNumber = number
@@ -577,11 +579,11 @@ class _ContactItem extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Text(
-            number,
+            displayNumber,
             style: GoogleFonts.poppins(
-              color: Colors.black,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -621,18 +623,28 @@ class _GameCard extends StatelessWidget {
     required this.getTranslatedString,
   });
 
+  Color _getStatusColor(String statusText) {
+    final s = statusText.toLowerCase();
+    if (s.contains("closed") || s.contains("holiday")) {
+      return const Color(0xFFD32F2F); // Beautiful mockup Red
+    } else if (s.contains("running") || s.contains("open")) {
+      return const Color(0xFF388E3C); // Beautiful mockup Green
+    }
+    return const Color(0xFFF9B233); // Brand yellow/orange
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 5,
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 6,
             offset: const Offset(0, 3),
           ),
         ],
@@ -647,8 +659,8 @@ class _GameCard extends StatelessWidget {
                 Text(
                   title.toUpperCase(),
                   style: GoogleFonts.poppins(
-                    fontSize: 22,
-                    color: Colors.black,
+                    fontSize: 18,
+                    color: Colors.black87,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -656,22 +668,58 @@ class _GameCard extends StatelessWidget {
                 Text(
                   result,
                   style: GoogleFonts.poppins(
-                    fontSize: 20,
-                    color: Colors.orange,
+                    fontSize: 18,
+                    color: const Color(0xFFF9B233), // Golden brand color
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text(
-                      "${getTranslatedString("Open Bid")}\n$open",
-                      style: const TextStyle(fontSize: 14),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          getTranslatedString("Open Bid"),
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.normal,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          open,
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            color: Colors.grey.shade700,
+                            fontWeight: FontWeight.normal,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 40),
-                    Text(
-                      "${getTranslatedString("Close Bid")}\n$close",
-                      style: const TextStyle(fontSize: 14),
+                    const SizedBox(width: 32),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          getTranslatedString("Close Bid"),
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.normal,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          close,
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            color: Colors.grey.shade700,
+                            fontWeight: FontWeight.normal,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -686,12 +734,13 @@ class _GameCard extends StatelessWidget {
               children: [
                 Text(
                   status,
-                  style: TextStyle(
-                    color: statusColor,
+                  style: GoogleFonts.poppins(
+                    color: _getStatusColor(status),
                     fontWeight: FontWeight.w600,
+                    fontSize: 12,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 GestureDetector(
                   onTap: () {
                     final s = status.toLowerCase();
@@ -720,22 +769,29 @@ class _GameCard extends StatelessWidget {
                     }
                   },
                   child: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.orange,
-                      borderRadius: BorderRadius.circular(25),
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF9B233), // Golden brand color
+                      shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.play_arrow,
-                      size: 30,
-                      color: Colors.white,
+                    child: const Center(
+                      child: Icon(
+                        Icons.play_arrow,
+                        size: 24,
+                        color: Color(0xFF5A6B7C),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 Text(
                   getTranslatedString("Play Game"),
-                  style: const TextStyle(fontSize: 13),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: Colors.black87,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),

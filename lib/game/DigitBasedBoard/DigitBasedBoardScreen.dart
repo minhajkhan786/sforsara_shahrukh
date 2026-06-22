@@ -421,41 +421,43 @@ class _DigitBasedBoardScreenState extends State<DigitBasedBoardScreen> {
     final isBusy = _isAdding || _isSubmitting;
 
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      backgroundColor: const Color(0xFFF5F7F8),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF5F7F8),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          widget.title,
+          widget.title.toUpperCase(),
           style: GoogleFonts.poppins(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+            color: Colors.black87,
           ),
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Row(
-              children: [
-                Image.asset(
-                  "assets/images/ic_wallet.png",
-                  width: 22,
-                  height: 22,
-                  color: Colors.black,
+          Image.asset(
+            "assets/images/ic_wallet.png",
+            width: 22,
+            height: 22,
+            color: Colors.black,
+          ),
+          const SizedBox(width: 5),
+          Center(
+            child: Obx(
+              () => Text(
+                userController.walletBalance.value,
+                style: GoogleFonts.poppins(
+                  color: Colors.black87,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w500,
                 ),
-                const SizedBox(width: 4),
-                Text(
-                  '₹$_walletBalance',
-                  style: GoogleFonts.poppins(color: Colors.black, fontSize: 16),
-                ),
-              ],
+              ),
             ),
           ),
+          const SizedBox(width: 16),
         ],
       ),
       body: SafeArea(
@@ -464,86 +466,119 @@ class _DigitBasedBoardScreenState extends State<DigitBasedBoardScreen> {
             Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _digitField(
-                              'Left Digit',
-                              _leftDigitController,
-                              isBusy,
+                      _row(
+                        'Left Digit',
+                        SizedBox(
+                          height: 38,
+                          child: TextFormField(
+                            controller: _leftDigitController,
+                            enabled: !isBusy,
+                            cursorColor: Colors.orange,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(1),
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            decoration: _tfDecoration('Bid Left'),
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _digitField(
-                              'Right Digit',
-                              _rightDigitController,
-                              isBusy,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _row(
+                        'Right Digit',
+                        SizedBox(
+                          height: 38,
+                          child: TextFormField(
+                            controller: _rightDigitController,
+                            enabled: !isBusy,
+                            cursorColor: Colors.orange,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(1),
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            decoration: _tfDecoration('Bid Right'),
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
                             ),
                           ),
-                        ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _row(
+                        'Enter Points :',
+                        SizedBox(
+                          height: 38,
+                          child: TextFormField(
+                            controller: _pointsController,
+                            enabled: !isBusy,
+                            cursorColor: Colors.orange,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            decoration: _tfDecoration('Enter Points'),
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          Expanded(
-                            child: Text(
-                              'Enter Points :',
-                              style: GoogleFonts.poppins(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                          const Expanded(
+                            flex: 2,
+                            child: SizedBox(),
                           ),
-                          const SizedBox(width: 10),
                           Expanded(
-                            child: _pointsField(_pointsController, isBusy),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          SizedBox(
-                            width: 150,
-                            child: ElevatedButton(
-                              onPressed: isBusy ? null : _addEntry,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isBusy
-                                    ? Colors.grey
-                                    : Colors.orange,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
+                            flex: 3,
+                            child: SizedBox(
+                              height: 38,
+                              child: ElevatedButton(
+                                onPressed: isBusy ? null : _addEntry,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: isBusy
+                                      ? Colors.grey
+                                      : const Color(0xFFF9B233),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  elevation: 0,
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                elevation: 3,
+                                child: _isAdding
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            Colors.white,
+                                          ),
+                                        ),
+                                      )
+                                    : Text(
+                                        'ADD',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                        ),
+                                      ),
                               ),
-                              child: (_isAdding)
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                              Colors.white,
-                                            ),
-                                      ),
-                                    )
-                                  : Text(
-                                      'ADD',
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                      ),
-                                    ),
                             ),
                           ),
                         ],
@@ -551,22 +586,25 @@ class _DigitBasedBoardScreenState extends State<DigitBasedBoardScreen> {
                     ],
                   ),
                 ),
-                Divider(height: 1, color: Colors.grey[400]),
+                const Divider(thickness: 1, height: 1),
                 if (_entries.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 8.0,
+                    padding: const EdgeInsets.only(
+                      left: 28,
+                      right: 28,
+                      top: 8,
+                      bottom: 8,
                     ),
                     child: Row(
                       children: [
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Digits', // Pana/Jodi digits
+                            'Digits',
                             style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
@@ -575,25 +613,25 @@ class _DigitBasedBoardScreenState extends State<DigitBasedBoardScreen> {
                           child: Text(
                             'Points',
                             style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 48),
+                        const SizedBox(width: 38),
                       ],
                     ),
                   ),
-                if (_entries.isNotEmpty)
-                  Divider(height: 1, color: Colors.grey[400]),
+                if (_entries.isNotEmpty) const Divider(thickness: 1, height: 1),
                 Expanded(
                   child: _entries.isEmpty
                       ? Center(
                           child: Text(
-                            'No entries yet. Add some data!',
+                            'No Bids Added',
                             style: GoogleFonts.poppins(
+                              color: Colors.black38,
                               fontSize: 16,
-                              color: Colors.grey[600],
                             ),
                           ),
                         )
@@ -615,16 +653,11 @@ class _DigitBasedBoardScreenState extends State<DigitBasedBoardScreen> {
               ],
             ),
             if (_messageToShow != null)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: AnimatedMessageBar(
-                  key: _messageBarKey,
-                  message: _messageToShow!,
-                  isError: _isErrorForMessage,
-                  onDismissed: _clearMessage,
-                ),
+              AnimatedMessageBar(
+                key: _messageBarKey,
+                message: _messageToShow!,
+                isError: _isErrorForMessage,
+                onDismissed: _clearMessage,
               ),
           ],
         ),
@@ -633,98 +666,137 @@ class _DigitBasedBoardScreenState extends State<DigitBasedBoardScreen> {
   }
 
   // ---------------- Widgets ----------------
-  Widget _digitField(String label, TextEditingController c, bool disabled) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[300]!),
-      ),
-      child: TextField(
-        cursorColor: Colors.orange,
-        controller: c,
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          LengthLimitingTextInputFormatter(1),
-          FilteringTextInputFormatter.digitsOnly,
-        ],
-        onTap: _clearMessage,
-        enabled: !disabled,
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: GoogleFonts.poppins(color: Colors.grey[600]),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
+  Widget _row(String label, Widget field) {
+    String cleanedLabel = label;
+    if (label.contains('Left Digit')) {
+      cleanedLabel = 'Left Digit';
+    } else if (label.contains('Right Digit')) {
+      cleanedLabel = 'Right Digit';
+    } else if (label.contains('Enter Points')) {
+      cleanedLabel = 'Enter Points :';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              cleanedLabel,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF333333),
+              ),
+            ),
           ),
-        ),
+          Expanded(
+            flex: 3,
+            child: field,
+          ),
+        ],
       ),
     );
   }
 
-  Widget _pointsField(TextEditingController c, bool disabled) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[300]!),
-      ),
-      child: TextField(
-        cursorColor: Colors.orange,
-        controller: c,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        onTap: _clearMessage,
-        enabled: !disabled,
-        decoration: InputDecoration(
-          hintText: 'Enter Points',
-          hintStyle: GoogleFonts.poppins(color: Colors.grey),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
+  InputDecoration _tfDecoration(String hint) => InputDecoration(
+        isDense: true,
+        contentPadding: const EdgeInsets.only(
+          left: 16,
+          right: 4,
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        suffixIcon: Padding(
+          padding: const EdgeInsets.only(right: 6.0),
+          child: Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.arrow_forward,
+              color: Color(0xFFF9B233),
+              size: 16,
+            ),
           ),
         ),
-      ),
-    );
-  }
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
+        ),
+      );
 
   Widget _entryTile(String digits, String points, int index, bool disabled) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: Text(
-                digits,
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Text(
-                points,
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete, color: Colors.orange),
-              onPressed: disabled ? null : () => _deleteEntry(index),
-            ),
-          ],
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 4,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: Colors.grey.shade200,
+          width: 1,
         ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              digits,
+              style: GoogleFonts.poppins(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              points,
+              style: GoogleFonts.poppins(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
+            ),
+          ),
+          GestureDetector(
+            onTap: disabled ? null : () => _deleteEntry(index),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 8.0,
+                vertical: 4.0,
+              ),
+              child: Icon(
+                Icons.delete,
+                color: Color(0xFFC62828),
+                size: 22,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -733,84 +805,96 @@ class _DigitBasedBoardScreenState extends State<DigitBasedBoardScreen> {
     final canSubmit = !disabled && _entries.isNotEmpty;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
-            spreadRadius: 2,
-            blurRadius: 5,
-            offset: const Offset(0, -3),
+        border: Border(
+          top: BorderSide(
+            color: Color(0xFFF9B233),
+            width: 1.5,
           ),
-        ],
+        ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Bids',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.grey[700],
-                ),
-              ),
-              Text(
-                '$totalBids',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Points',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.grey[700],
-                ),
-              ),
-              Text(
-                '$totalPoints',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          ElevatedButton(
-            onPressed: canSubmit ? _openConfirmDialog : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: canSubmit ? Colors.orange : Colors.grey,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              elevation: 3,
-            ),
-            child: _isSubmitting
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                : Text(
-                    'SUBMIT',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Bids',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
                   ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$totalBids',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Points',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$totalPoints',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SizedBox(
+              height: 38,
+              child: ElevatedButton(
+                onPressed: canSubmit ? _openConfirmDialog : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: canSubmit ? const Color(0xFFF9B233) : Colors.grey,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  elevation: 0,
+                ),
+                child: _isSubmitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Text(
+                        'SUBMIT',
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+              ),
+            ),
           ),
         ],
       ),

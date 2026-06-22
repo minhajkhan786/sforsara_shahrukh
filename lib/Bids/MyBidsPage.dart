@@ -1,91 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:new_sara/Bids/BidHistory/BidHistoryScreen.dart';
 import 'package:new_sara/Bids/KingJackpotBidHis/KingJackpotHistoryScreen.dart';
-import 'package:new_sara/Bids/KingJackpotResultHis/KingJackpotResultScreen.dart';
 import 'package:new_sara/Bids/KingStartlineBidHis/KingStarlineBidHistoryScreen.dart';
-import 'package:new_sara/game/GameResults/GameResultScreen.dart';
-
-import 'KingStarlineResultHis/KingStarlineResultHis.dart';
 
 class BidScreen extends StatelessWidget {
   final List<_BidOption> bidOptions = [
     _BidOption(
       "BID HISTORY",
       "You can view your market bid history",
-      Icons.trending_up,
+      "assets/images/bid_history_wallet.png",
     ),
-
     _BidOption(
       "King Starline Bid History",
       "You can view your starline bid history",
-      Icons.account_balance,
+      "assets/images/bank_emoji.png",
     ),
-
     _BidOption(
       "KING JACKPOT BID HISTORY",
       "You can view your jackpot bid history",
-      Icons.attach_money,
+      "assets/images/game_results.png",
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade300,
+      backgroundColor: const Color(0xFFF5F7F8),
       body: ListView.builder(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         itemCount: bidOptions.length,
         itemBuilder: (context, index) {
           final item = bidOptions[index];
-          return Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            color: Colors.grey.shade200,
+          return Container(
             margin: const EdgeInsets.symmetric(vertical: 6),
-            elevation: 0,
-            child: ListTile(
-              leading: Icon(item.icon, color: Colors.orange, size: 36),
-              title: Text(
-                item.title,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey.shade200, width: 0.8),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
-              ),
-              subtitle: Text(item.subtitle),
-              trailing: CircleAvatar(
-                radius: 14,
-                backgroundColor: Colors.grey.shade300,
-                child: Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: Colors.orange,
-                ),
-              ),
+              ],
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
               onTap: () {
-                // Navigate or perform action for each item according to its title
                 if (item.title == "BID HISTORY") {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (context) => BidHistoryPage()),
-                  );
-                }
-                if (item.title == "Game Results") {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => GameResultScreen()),
                   );
                 }
                 if (item.title == "King Starline Bid History") {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => KingStarlineBidHistoryScreen(),
-                    ),
-                  );
-                }
-                if (item.title == "King Starline Result History") {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => KingStarlineResultScreen(),
                     ),
                   );
                 }
@@ -96,14 +67,47 @@ class BidScreen extends StatelessWidget {
                     ),
                   );
                 }
-                if (item.title == "KING JACKPOT RESULT HISTORY") {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => KingJackpotResultScreen(),
-                    ),
-                  );
-                }
               },
+              child: ListTile(
+                dense: true,
+                visualDensity: const VisualDensity(horizontal: 0, vertical: -2),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                leading: Image.asset(
+                  item.assetIconPath,
+                  width: 36,
+                  height: 36,
+                  color: const Color(0xFFF9B233),
+                  errorBuilder: (_, __, ___) => const Icon(Icons.error),
+                ),
+                title: Text(
+                  item.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                    fontSize: 14.5,
+                  ),
+                ),
+                subtitle: Text(
+                  item.subtitle,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Colors.black54,
+                  ),
+                ),
+                trailing: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.keyboard_arrow_right,
+                    color: Color(0xFFF9B233),
+                    size: 20,
+                  ),
+                ),
+              ),
             ),
           );
         },
@@ -115,7 +119,7 @@ class BidScreen extends StatelessWidget {
 class _BidOption {
   final String title;
   final String subtitle;
-  final IconData icon;
+  final String assetIconPath;
 
-  _BidOption(this.title, this.subtitle, this.icon);
+  _BidOption(this.title, this.subtitle, this.assetIconPath);
 }

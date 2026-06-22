@@ -352,115 +352,171 @@ class _SingleDigitsBulkScreenState extends State<SingleDigitsBulkScreen> {
       selectedGameType = filteredOptions.first;
     }
 
-    return SizedBox(
-      width: 150,
-      height: 35,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+    return DropdownButtonFormField<String>(
+      value: selectedGameType.toUpperCase(),
+      isDense: true,
+      decoration: _ddDecoration(),
+      icon: Container(
+        width: 26,
+        height: 26,
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: Colors.black54),
-          borderRadius: BorderRadius.circular(30),
+          color: Colors.grey.shade100,
+          shape: BoxShape.circle,
         ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            isExpanded: true,
-            value: selectedGameType.toUpperCase(),
-            icon: const Icon(Icons.keyboard_arrow_down),
-            onChanged:
-                _isApiCalling // Disable dropdown when API is calling
-                ? null
-                : (String? newValue) {
-                    setState(() {
-                      selectedGameType = newValue!;
-                      _clearMessage();
-                    });
-                  },
-            items: filteredOptions.map((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value, style: GoogleFonts.poppins(fontSize: 14)),
-              );
-            }).toList(),
-          ),
+        child: const Icon(
+          Icons.keyboard_arrow_down,
+          color: Color(0xFFF9B233),
+          size: 20,
         ),
       ),
+      onChanged: _isApiCalling
+          ? null
+          : (String? newValue) {
+              setState(() {
+                selectedGameType = newValue!;
+                _clearMessage();
+              });
+            },
+      items: filteredOptions.map((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(
+            value,
+            style: GoogleFonts.poppins(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+              color: Colors.black87,
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 
   Widget _buildTextField() {
-    return SizedBox(
-      height: 35,
-      width: 150,
-      child: TextFormField(
-        controller: pointsController,
-        cursorColor: Colors.orange,
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(4),
+    return TextFormField(
+      controller: pointsController,
+      cursorColor: Colors.orange,
+      keyboardType: TextInputType.number,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(4),
+      ],
+      style: GoogleFonts.poppins(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: Colors.black87,
+      ),
+      decoration: _tfDecoration('Enter Amount'),
+      onTap: () {
+        setState(() {
+          textFieldBorderColor = Colors.orange;
+          _clearMessage();
+        });
+      },
+      enabled: !_isApiCalling,
+    );
+  }
+
+  Widget _row(String label, Widget field) {
+    String cleanedLabel = label;
+    if (label.contains('Select Game Type')) {
+      cleanedLabel = 'Select Game Type';
+    } else if (label.contains('Enter Points')) {
+      cleanedLabel = 'Enter Points :';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              cleanedLabel,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF333333),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: field,
+          ),
         ],
-        style: GoogleFonts.poppins(fontSize: 14),
-        decoration: InputDecoration(
-          hintText: 'Enter Amount',
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 0,
-          ),
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.black),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.black),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: Colors.orange, width: 2),
-          ),
-        ),
-        onTap: () {
-          setState(() {
-            textFieldBorderColor = Colors.orange;
-            _clearMessage();
-          });
-        },
-        enabled: !_isApiCalling, // Disable text field during API call
       ),
     );
   }
 
-  Widget _inputRow(String label, Widget field) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+  InputDecoration _tfDecoration(String hint) => InputDecoration(
+        isDense: true,
+        contentPadding: const EdgeInsets.only(
+          left: 16,
+          right: 4,
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        suffixIcon: Padding(
+          padding: const EdgeInsets.only(right: 6.0),
+          child: Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.arrow_forward,
+              color: Color(0xFFF9B233),
+              size: 16,
             ),
           ),
-          field,
-        ],
-      ),
-    );
-  }
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
+        ),
+      );
+
+  InputDecoration _ddDecoration() => InputDecoration(
+        isDense: true,
+        contentPadding: const EdgeInsets.only(left: 14, right: 6),
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
+        ),
+      );
 
   Widget _buildNumberPad() {
     final numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: 12,
+      runSpacing: 12,
       alignment: WrapAlignment.center,
       children: numbers.map((number) {
-        // Find if a bid for this number exists in the current session type
         final bid = bidEntries.firstWhereOrNull(
           (element) =>
               element.digit == number &&
@@ -469,60 +525,40 @@ class _SingleDigitsBulkScreenState extends State<SingleDigitsBulkScreen> {
 
         return GestureDetector(
           onTap: _isApiCalling
-              ? null // Disable tap if an API call is in progress
+              ? null
               : () => onNumberPressed(number),
           child: Stack(
             alignment: Alignment.center,
             children: [
               Container(
-                width: 70,
-                height: 70,
+                width: 58,
+                height: 58,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: _isApiCalling
-                      ? Colors.grey
-                      : Colors.orange, // Dim if disabled
+                      ? Colors.grey.shade300
+                      : const Color(0xFFF9B233),
                   borderRadius: BorderRadius.circular(8),
-                  boxShadow: _isApiCalling
-                      ? []
-                      : [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            spreadRadius: 1,
-                            blurRadius: 3,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
                 ),
                 child: Text(
                   number,
                   style: GoogleFonts.poppins(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: Colors.black,
                   ),
                 ),
               ),
-              if (bid != null) // Check if a bid exists for this number and type
+              if (bid != null)
                 Positioned(
-                  top: 4,
-                  right: 6,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.transparent, // Changed to transparent
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      bid.points, // Display the points from the stored BidEntry
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        color: Colors.white, // Amount text color
-                        fontWeight: FontWeight.bold,
-                      ),
+                  top: 2,
+                  right: 4,
+                  child: Text(
+                    bid.points,
+                    style: GoogleFonts.poppins(
+                      fontSize: 11,
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -536,261 +572,161 @@ class _SingleDigitsBulkScreenState extends State<SingleDigitsBulkScreen> {
   @override
   Widget build(BuildContext context) {
     int totalAmount = _getTotalPoints();
+    final canSubmit = !_isApiCalling && bidEntries.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade200,
+      backgroundColor: const Color(0xFFF5F7F8),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF5F7F8),
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
         ),
         title: Text(
-          widget.title,
+          widget.title.toUpperCase(),
           style: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             fontSize: 16,
-            color: Colors.black,
+            color: Colors.black87,
           ),
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    // Handle wallet tap if needed
-                    _walletBalance = int.parse(
-                      userController.walletBalance.value,
-                    );
-                  },
-                  child: SizedBox(
-                    height: 42,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Image.asset(
-                          "assets/images/ic_wallet.png",
-                          width: 22,
-                          height: 22,
-                          color: Colors.black,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          "₹${_walletBalance}", // Use _walletBalance
-                          style: GoogleFonts.poppins(
-                            color: Colors.black,
-                            fontSize: 16, // Consistent font size
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+          Image.asset(
+            "assets/images/ic_wallet.png",
+            width: 22,
+            height: 22,
+            color: Colors.black,
+          ),
+          const SizedBox(width: 5),
+          Center(
+            child: Obx(
+              () => Text(
+                userController.walletBalance.value,
+                style: GoogleFonts.poppins(
+                  color: Colors.black87,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w500,
                 ),
-              ],
+              ),
             ),
           ),
+          const SizedBox(width: 16),
         ],
       ),
       body: SafeArea(
         child: Stack(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  _inputRow(
-                    "Select Game Type:",
-                    _buildDropdown(widget.selectionStatus),
-                  ),
-                  _inputRow("Enter Points:", _buildTextField()),
-                  const SizedBox(height: 30),
-                  _buildNumberPad(), // Number pad internally handles _isApiCalling visual state
-                  const SizedBox(height: 20),
-                  if (bidEntries.isNotEmpty) // Only show headers if bids exist
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 0.0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              'Digit',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 3,
-                            child: Text(
-                              'Points',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              'Type',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 48), // Space for delete icon
-                        ],
+            Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Column(
+                    children: [
+                      _row(
+                        'Select Game Type',
+                        SizedBox(
+                          height: 38,
+                          child: _buildDropdown(widget.selectionStatus),
+                        ),
                       ),
-                    ),
-                  Expanded(
-                    child: bidEntries.isEmpty
-                        ? Center(
-                            child: Text(
-                              'No bids placed yet. Click a number to add a bid!',
-                              style: GoogleFonts.poppins(color: Colors.grey),
-                            ),
-                          )
-                        : ListView.builder(
-                            itemCount: bidEntries.length,
-                            itemBuilder: (context, index) {
-                              final bid = bidEntries[index];
-                              return _buildBidEntryItem(
-                                bid.digit,
-                                bid.points,
-                                bid.type,
-                              );
-                            },
-                          ),
+                      const SizedBox(height: 12),
+                      _row(
+                        'Enter Points :',
+                        SizedBox(
+                          height: 38,
+                          child: _buildTextField(),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Center(
+                        child: _buildNumberPad(),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                const Divider(thickness: 1, height: 1),
+                if (bidEntries.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      left: 28,
+                      right: 28,
+                      top: 8,
+                      bottom: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            'Digit',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 3,
+                          child: Text(
+                            'Points',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            'Type',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 38),
+                      ],
+                    ),
+                  ),
+                if (bidEntries.isNotEmpty) const Divider(thickness: 1, height: 1),
+                Expanded(
+                  child: bidEntries.isEmpty
+                      ? Center(
+                          child: Text(
+                            'No Bids Added',
+                            style: GoogleFonts.poppins(
+                              color: Colors.black38,
+                              fontSize: 16,
+                            ),
+                          ),
+                        )
+                      : ListView.builder(
+                          itemCount: bidEntries.length,
+                          itemBuilder: (context, index) {
+                            final bid = bidEntries[index];
+                            return _buildBidEntryItem(
+                              bid.digit,
+                              bid.points,
+                              bid.type,
+                            );
+                          },
+                        ),
+                ),
+                if (bidEntries.isNotEmpty) _buildBottomBar(totalAmount, canSubmit),
+              ],
             ),
-            // AnimatedMessageBar positioned at the top
             if (_messageToShow != null)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: AnimatedMessageBar(
-                  key: _messageBarKey,
-                  message: _messageToShow!,
-                  isError: _isErrorForMessage,
-                  onDismissed: _clearMessage,
-                ),
+              AnimatedMessageBar(
+                key: _messageBarKey,
+                message: _messageToShow!,
+                isError: _isErrorForMessage,
+                onDismissed: _clearMessage,
               ),
-            // Bottom total bar (always visible, disabled when no bids)
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.3),
-                      spreadRadius: 2,
-                      blurRadius: 5,
-                      offset: const Offset(0, -3),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Bids", // Changed to "Bids" for clarity
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            color: Colors.grey[700],
-                          ),
-                        ),
-                        Text(
-                          "${bidEntries.length}",
-                          style: GoogleFonts.poppins(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Points", // Changed to "Points" for clarity
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            color: Colors.grey[700],
-                          ),
-                        ),
-                        Text(
-                          "$totalAmount",
-                          style: GoogleFonts.poppins(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    ElevatedButton(
-                      onPressed: (_isApiCalling || bidEntries.isEmpty)
-                          ? null // Disable button while API is calling OR if no bids
-                          : _showConfirmationDialog,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: (_isApiCalling || bidEntries.isEmpty)
-                            ? Colors.grey
-                            : Colors.orange, // Grey out when disabled
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24, // Consistent padding
-                          vertical: 12,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            8,
-                          ), // Consistent border radius
-                        ),
-                        elevation: 3, // Consistent elevation
-                      ),
-                      child: _isApiCalling
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
-                                ),
-                              ),
-                            )
-                          : Text(
-                              "SUBMIT", // Consistent text
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontSize: 16,
-                              ),
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -798,68 +734,189 @@ class _SingleDigitsBulkScreenState extends State<SingleDigitsBulkScreen> {
   }
 
   Widget _buildBidEntryItem(String digit, String points, String type) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: Text(
-                digit,
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Text(
-                points,
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 2,
-              child: Text(
-                type.toUpperCase(), // Display the stored type in uppercase
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: type.toLowerCase() == 'open'
-                      ? Colors.blue[700] // Differentiate open/close visually
-                      : Colors.green[700],
-                ),
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete, color: Colors.orange),
-              onPressed: _isApiCalling
-                  ? null // Disable delete button while API is calling
-                  : () {
-                      setState(() {
-                        // Find the specific bid to remove
-                        final indexToRemove = bidEntries.indexWhere(
-                          (bid) => bid.digit == digit && bid.type == type,
-                        );
-                        if (indexToRemove != -1) {
-                          final removedBid = bidEntries.removeAt(indexToRemove);
-                          _showMessage(
-                            'Removed bid for Digit: ${removedBid.digit}, Amount: ${removedBid.points}.',
-                          );
-                        }
-                      });
-                    },
-            ),
-          ],
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 4,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: Colors.grey.shade200,
+          width: 1,
         ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              digit,
+              style: GoogleFonts.poppins(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              points,
+              style: GoogleFonts.poppins(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              type.toUpperCase(),
+              style: GoogleFonts.poppins(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: type.toLowerCase() == 'open'
+                    ? const Color(0xFF2E7D32)
+                    : const Color(0xFFC62828),
+              ),
+            ),
+          ),
+          GestureDetector(
+            onTap: _isApiCalling
+                ? null
+                : () {
+                    setState(() {
+                      final indexToRemove = bidEntries.indexWhere(
+                        (bid) => bid.digit == digit && bid.type == type,
+                      );
+                      if (indexToRemove != -1) {
+                        final removedBid = bidEntries.removeAt(indexToRemove);
+                        _showMessage(
+                          'Removed bid for Digit: ${removedBid.digit}, Amount: ${removedBid.points}.',
+                        );
+                      }
+                    });
+                  },
+            child: const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 8.0,
+                vertical: 4.0,
+              ),
+              child: Icon(
+                Icons.delete,
+                color: Color(0xFFC62828),
+                size: 22,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomBar(int totalAmount, bool canSubmit) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 12,
+      ),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: Color(0xFFF9B233),
+            width: 1.5,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "Bids",
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey[700],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  "${bidEntries.length}",
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "Points",
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey[700],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  "$totalAmount",
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SizedBox(
+              height: 38,
+              child: ElevatedButton(
+                onPressed: canSubmit ? _showConfirmationDialog : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: canSubmit ? const Color(0xFFF9B233) : Colors.grey,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  elevation: 0,
+                ),
+                child: _isApiCalling
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Text(
+                        "SUBMIT",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

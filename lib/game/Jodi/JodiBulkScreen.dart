@@ -342,20 +342,21 @@ class _JodiBulkScreenState extends State<JodiBulkScreen> {
   Widget build(BuildContext context) {
     int totalBidsCount = _bids.length;
     int totalPoints = _getTotalPoints();
+    final canSubmit = !_isSubmitting && _bids.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: const Color(0xFFF5F7F8),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 1,
+        backgroundColor: const Color(0xFFF5F7F8),
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          widget.screenTitle,
-          style: const TextStyle(
-            color: Colors.black,
+          widget.screenTitle.toUpperCase(),
+          style: GoogleFonts.poppins(
+            color: Colors.black87,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -367,18 +368,18 @@ class _JodiBulkScreenState extends State<JodiBulkScreen> {
             height: 22,
             color: Colors.black,
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 5),
           Center(
             child: Text(
               userController.walletBalance.value,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
+              style: GoogleFonts.poppins(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
         ],
       ),
       body: SafeArea(
@@ -392,161 +393,78 @@ class _JodiBulkScreenState extends State<JodiBulkScreen> {
                     vertical: 12.0,
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Enter Points:',
-                            style: GoogleFonts.poppins(fontSize: 16),
-                          ),
-                          SizedBox(
-                            width: 150,
-                            height: 40,
-                            child: TextField(
-                              cursorColor: Colors.orange,
-                              controller: _pointsController,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(5),
-                              ],
-                              onTap: _clearMessage,
-                              enabled: !_isSubmitting,
-                              decoration: InputDecoration(
-                                hintText: 'Enter Amount',
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(
-                                    color: Colors.orange,
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                      _row(
+                        'Enter Points:',
+                        _buildPointsField(),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Enter Jodi Digit:',
-                            style: GoogleFonts.poppins(fontSize: 16),
-                          ),
-                          SizedBox(
-                            width: 150,
-                            height: 40,
-                            child: TextField(
-                              cursorColor: Colors.orange,
-                              controller: _jodiDigitController,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                LengthLimitingTextInputFormatter(2),
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              onTap: _clearMessage,
-                              onChanged: (value) {
-                                if (value.length == 2 &&
-                                    _pointsController.text.isNotEmpty) {
-                                  _addBidAutomatically();
-                                }
-                              },
-                              enabled: !_isSubmitting,
-                              decoration: InputDecoration(
-                                hintText: 'Bid Digits',
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(
-                                    color: Colors.orange,
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                      const SizedBox(height: 12),
+                      _row(
+                        'Enter Jodi Digit:',
+                        _buildJodiDigitField(),
                       ),
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 12),
                     ],
                   ),
                 ),
-                const Divider(thickness: 1),
+                const Divider(thickness: 1, height: 1),
                 if (_bids.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 8.0,
+                    padding: const EdgeInsets.only(
+                      left: 28,
+                      right: 28,
+                      top: 8,
+                      bottom: 8,
                     ),
                     child: Row(
                       children: [
                         Expanded(
+                          flex: 2,
                           child: Text(
-                            'Digit',
+                            'Jodi',
                             style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
                         Expanded(
+                          flex: 2,
                           child: Text(
-                            'Amount',
+                            'Points',
                             style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
                         Expanded(
+                          flex: 2,
                           child: Text(
-                            'Game Type',
+                            'Type',
                             style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 48),
+                        const SizedBox(width: 38),
                       ],
                     ),
                   ),
-                if (_bids.isNotEmpty) const Divider(thickness: 1),
+                if (_bids.isNotEmpty) const Divider(thickness: 1, height: 1),
                 Expanded(
                   child: _bids.isEmpty
                       ? Center(
                           child: Text(
-                            'No Bids Placed',
-                            style: GoogleFonts.poppins(color: Colors.grey),
+                            'No Bids Added',
+                            style: GoogleFonts.poppins(
+                              color: Colors.black38,
+                              fontSize: 16,
+                            ),
                           ),
                         )
                       : ListView.builder(
@@ -555,65 +473,79 @@ class _JodiBulkScreenState extends State<JodiBulkScreen> {
                             final bid = _bids[index];
                             return Container(
                               margin: const EdgeInsets.symmetric(
-                                horizontal: 10,
+                                horizontal: 12,
                                 vertical: 4,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 6,
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.2),
-                                    spreadRadius: 1,
-                                    blurRadius: 3,
-                                    offset: const Offset(0, 1),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: Colors.grey.shade200,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      bid['digit'] ?? '',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      bid['points'] ?? '',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      (bid['type'] ?? bid['gameType'] ?? '').toUpperCase(),
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFF2E7D32),
+                                      ),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: _isSubmitting
+                                        ? null
+                                        : () => _removeBid(index),
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8.0,
+                                        vertical: 4.0,
+                                      ),
+                                      child: Icon(
+                                        Icons.delete,
+                                        color: Color(0xFFC62828),
+                                        size: 22,
+                                      ),
+                                    ),
                                   ),
                                 ],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16.0,
-                                  vertical: 8.0,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        bid['digit'] ?? '',
-                                        style: GoogleFonts.poppins(),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        bid['points'] ?? '',
-                                        style: GoogleFonts.poppins(),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        bid['type'] ?? bid['gameType'] ?? '',
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.green[700],
-                                        ),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.delete,
-                                        color: Colors.orange,
-                                      ),
-                                      onPressed: _isSubmitting
-                                          ? null
-                                          : () => _removeBid(index),
-                                    ),
-                                  ],
-                                ),
                               ),
                             );
                           },
                         ),
                 ),
-                _buildBottomBar(),
+                if (_bids.isNotEmpty) _buildBottomBar(canSubmit, totalBidsCount, totalPoints),
               ],
             ),
             if (_messageToShow != null)
@@ -634,92 +566,223 @@ class _JodiBulkScreenState extends State<JodiBulkScreen> {
     );
   }
 
-  Widget _buildBottomBar() {
-    int totalBids = _bids.length;
-    int totalPoints = _getTotalPoints();
+  Widget _row(String label, Widget field) {
+    String cleanedLabel = label;
+    if (label.contains('Enter Points') || label.contains('Points')) {
+      cleanedLabel = 'Enter Points :';
+    } else if (label.contains('Jodi Digit') || label.contains('Jodi') || label.contains('Digit')) {
+      cleanedLabel = 'Enter Jodi Digit';
+    }
 
-    bool canSubmit = !_isSubmitting && _bids.isNotEmpty;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
-            spreadRadius: 2,
-            blurRadius: 5,
-            offset: const Offset(0, -3),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              cleanedLabel,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF333333),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: field,
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPointsField() {
+    return SizedBox(
+      height: 38,
+      child: TextField(
+        cursorColor: Colors.orange,
+        controller: _pointsController,
+        keyboardType: TextInputType.number,
+        style: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.black87,
+        ),
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(5),
+        ],
+        onTap: _clearMessage,
+        enabled: !_isSubmitting,
+        decoration: _tfDecoration('Enter Amount'),
+      ),
+    );
+  }
+
+  Widget _buildJodiDigitField() {
+    return SizedBox(
+      height: 38,
+      child: TextField(
+        cursorColor: Colors.orange,
+        controller: _jodiDigitController,
+        keyboardType: TextInputType.number,
+        style: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.black87,
+        ),
+        inputFormatters: [
+          LengthLimitingTextInputFormatter(2),
+          FilteringTextInputFormatter.digitsOnly,
+        ],
+        onTap: _clearMessage,
+        onChanged: (value) {
+          if (value.length == 2 &&
+              _pointsController.text.isNotEmpty) {
+            _addBidAutomatically();
+          }
+        },
+        enabled: !_isSubmitting,
+        decoration: _tfDecoration('Bid Digits'),
+      ),
+    );
+  }
+
+  InputDecoration _tfDecoration(String hint) => InputDecoration(
+    isDense: true,
+    contentPadding: const EdgeInsets.only(
+      left: 16,
+      right: 4,
+    ),
+    filled: true,
+    fillColor: Colors.white,
+    suffixIcon: Padding(
+      padding: const EdgeInsets.only(right: 6.0),
+      child: Container(
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.arrow_forward,
+          color: Color(0xFFF9B233),
+          size: 16,
+        ),
+      ),
+    ),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
+    ),
+  );
+
+  Widget _buildBottomBar(bool canSubmit, int totalBids, int totalPoints) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: Color(0xFFF9B233),
+            width: 1.5,
+          ),
+        ),
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Bids',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.grey[700],
-                ),
-              ),
-              Text(
-                '$totalBids',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Points',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.grey[700],
-                ),
-              ),
-              Text(
-                '$totalPoints',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          ElevatedButton(
-            onPressed: canSubmit ? _showConfirmationDialog : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: canSubmit ? Colors.orange[700] : Colors.grey,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              elevation: 3,
-            ),
-            child: _isSubmitting
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                : Text(
-                    'SUBMIT',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Bids',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
                   ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$totalBids',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Points',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$totalPoints',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SizedBox(
+              height: 38,
+              child: ElevatedButton(
+                onPressed: canSubmit ? _showConfirmationDialog : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: canSubmit ? const Color(0xFFF9B233) : Colors.grey,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  elevation: 0,
+                ),
+                child: _isSubmitting
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                        ),
+                      )
+                    : Text(
+                        'SUBMIT',
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+              ),
+            ),
           ),
         ],
       ),

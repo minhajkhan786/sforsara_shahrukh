@@ -23,6 +23,8 @@ import 'package:new_sara/game/gameRates/GameRateScreen.dart';
 import 'package:new_sara/ulits/ColorsR.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:new_sara/Support/ChatSupport/ChatService.dart';
+import 'dart:async';
 
 
 import '../../Video/LanguageSelectionScreen.dart';
@@ -43,6 +45,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       : Get.put(UserController(), permanent: true);
 
   final GetStorage storage = GetStorage();
+  
+  final ChatService _chatService = ChatService();
+  RxInt unreadChatCount = 0.obs;
+  Timer? _chatPollingTimer;
 
   int _selectedIndex = 2; // Default: Home tab
 
@@ -60,12 +66,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     // Optional: start polling so wallet/flags stay fresh
     userController.startLivePolling(interval: const Duration(seconds: 6));
+    
+    _startChatPolling();
+  }
+
+  void _startChatPolling() {
+    _fetchUnreadCount();
+    _chatPollingTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
+      _fetchUnreadCount();
+    });
+  }
+
+  Future<void> _fetchUnreadCount() async {
+    if (!userController.accountStatus.value) return;
+    final count = await _chatService.getUnreadCount();
+    if (mounted) {
+      unreadChatCount.value = count;
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     userController.stopLivePolling();
+    _chatPollingTimer?.cancel();
     super.dispose();
   }
 
@@ -724,6 +748,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return GestureDetector(
       onTap: () {
         if (index == 8) {
+          unreadChatCount.value = 0; // Clear badge locally right away
           Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const ChatScreenNew()),
@@ -741,7 +766,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset(iconPath, width: 30, height: 30, color: color),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Image.asset(iconPath, width: 30, height: 30, color: color),
+              if (index == 8) // Chat index
+                Obx(() => unreadChatCount.value > 0
+                    ? Positioned(
+                        right: -6,
+                        top: -6,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            unreadChatCount.value > 99
+                                ? '99+'
+                                : unreadChatCount.value.toString(),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink()),
+            ],
+          ),
           const SizedBox(height: 2),
           Text(
             label,

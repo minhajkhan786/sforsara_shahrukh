@@ -14,6 +14,8 @@ import '../ulits/Constents.dart';
 import '../SetMPIN/SetNewPinScreen.dart';
 import 'CreateAccountScreen.dart';
 import 'LoginWithMpinScreen.dart';
+import '../components/CustomButton.dart';
+import '../components/CustomInputField.dart';
 
 class EnterMobileScreen extends StatefulWidget {
   const EnterMobileScreen({super.key});
@@ -27,6 +29,7 @@ class _EnterMobileScreenState extends State<EnterMobileScreen> {
   final storage = GetStorage();
 
   bool isLoading = false;
+  String? mobileError;
 
   String? validateMobile(String mobile) {
     if (mobile.isEmpty) return 'Mobile number is required';
@@ -40,8 +43,11 @@ class _EnterMobileScreenState extends State<EnterMobileScreen> {
     final mobile = mobileController.text.trim();
     final validation = validateMobile(mobile);
 
+    setState(() {
+      mobileError = validation;
+    });
+
     if (validation != null) {
-      popToast(validation, 4, Colors.white, ColorsR.appColorRed);
       return;
     }
 
@@ -123,62 +129,77 @@ class _EnterMobileScreenState extends State<EnterMobileScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        // Wrap the Padding with SingleChildScrollView
         child: SingleChildScrollView(
           child: AutofillGroup(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Container(width: 10, height: 50, color: Colors.orange),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'ENTER YOUR MOBILE',
-                            style: GoogleFonts.poppins(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                              height: 1.2,
+                      Container(
+                        width: 8,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF9B233), // Golden bar
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'ENTER YOUR MOBILE',
+                              style: GoogleFonts.poppins(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF555555), // Dark grey
+                                height: 1.2,
+                              ),
                             ),
-                          ),
-                          Text(
-                            'NUMBER',
-                            style: GoogleFonts.poppins(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                              height: 1.2,
+                            Text(
+                              'NUMBER',
+                              style: GoogleFonts.poppins(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF555555), // Dark grey
+                                height: 1.2,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 40),
                   Center(
                     child: Image.asset(
                       'assets/images/phone_avatar.png',
-                      height: 200,
+                      height: 220,
                     ),
                   ),
-                  const SizedBox(height: 40),
-                  TextField(
+                  const SizedBox(height: 50),
+                  CustomInputField(
                     controller: mobileController,
+                    hintText: 'Enter Mobile Number',
                     keyboardType: TextInputType.phone,
-                    autofillHints: const [AutofillHints.telephoneNumber],
                     maxLength: 10,
-                    cursorColor: Colors.orange,
+                    showBadge: true,
+                    errorText: mobileError,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(10),
                     ],
                     onChanged: (value) {
+                      if (mobileError != null) {
+                        setState(() {
+                          mobileError = null;
+                        });
+                      }
                       // Sanitize if autofilled full number like "+917007465202"
                       final digitsOnly = value.replaceAll(RegExp(r'\D'), '');
                       if (digitsOnly.length > 10) {
@@ -191,41 +212,12 @@ class _EnterMobileScreenState extends State<EnterMobileScreen> {
                         );
                       }
                     },
-                    decoration: InputDecoration(
-                      counterText: "",
-                      prefixIcon: const Icon(
-                        Icons.phone_outlined,
-                        color: Colors.orange,
-                      ),
-                      hintText: 'Enter your mobile number',
-                      filled: true,
-                      fillColor: Colors.grey[200],
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(32),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
                   ),
-                  const SizedBox(height: 30),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: isLoading ? null : _handleNextPressed,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                      ),
-                      child: isLoading
-                          ? const CircularProgressIndicator(color: Colors.black)
-                          : const Text(
-                              "NEXT",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                    ),
+                  const SizedBox(height: 40),
+                  CustomButton(
+                    text: "NEXT",
+                    onPressed: _handleNextPressed,
+                    isLoading: isLoading,
                   ),
                 ],
               ),

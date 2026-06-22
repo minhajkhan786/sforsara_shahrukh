@@ -405,339 +405,358 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
     if (!types.contains(_selectedType)) _selectedType = types.first;
 
     return Scaffold(
-      backgroundColor: const Color(0xfff2f2f2),
+      backgroundColor: const Color(0xFFF5F7F8),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF5F7F8),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          widget.title,
+          widget.title.toUpperCase(),
           style: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             fontSize: 16,
-            color: Colors.black,
+            color: Colors.black87,
           ),
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Row(
-              children: [
-                Image.asset(
-                  "assets/images/ic_wallet.png",
-                  width: 22,
-                  height: 22,
-                  color: Colors.black,
+          Image.asset(
+            "assets/images/ic_wallet.png",
+            width: 22,
+            height: 22,
+            color: Colors.black,
+          ),
+          const SizedBox(width: 5),
+          Center(
+            child: Obx(
+              () => Text(
+                userController.walletBalance.value,
+                style: GoogleFonts.poppins(
+                  color: Colors.black87,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w500,
                 ),
-                const SizedBox(width: 4),
-                Obx(
-                  () => Text(
-                    userController.walletBalance.value,
-                    style: GoogleFonts.poppins(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
+          const SizedBox(width: 16),
         ],
       ),
       body: SafeArea(
         child: Stack(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Column(
-                children: [
-                  _row(
-                    'Select Game Type:',
-                    SizedBox(
-                      height: 35,
-                      width: 150,
-                      child: DropdownButtonFormField<String>(
-                        value: _selectedType,
-                        isDense: true,
-                        decoration: _ddDecoration(),
-                        items: types
-                            .map(
-                              (t) => DropdownMenuItem(
-                                value: t,
-                                child: Text(
-                                  t,
-                                  style: GoogleFonts.poppins(fontSize: 14),
-                                ),
+            Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Column(
+                    children: [
+                      _row(
+                        'Select Game Type:',
+                        SizedBox(
+                          height: 38,
+                          child: DropdownButtonFormField<String>(
+                            value: _selectedType,
+                            isDense: true,
+                            decoration: _ddDecoration(),
+                            icon: Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade100,
+                                shape: BoxShape.circle,
                               ),
-                            )
-                            .toList(),
-                        onChanged: (v) {
-                          if (v != null) setState(() => _selectedType = v);
-                        },
+                              child: const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: Color(0xFFF9B233),
+                                size: 20,
+                              ),
+                            ),
+                            items: types
+                                .map(
+                                  (t) => DropdownMenuItem(
+                                    value: t,
+                                    child: Text(
+                                      t.toUpperCase(),
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (v) {
+                              if (v != null) setState(() => _selectedType = v);
+                            },
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  _row(
-                    'Enter Single Pana:',
-                    SizedBox(
-                      height: 35,
-                      width: 150,
-                      child: Autocomplete<String>(
-                        optionsBuilder: (tv) {
-                          if (tv.text.isEmpty)
-                            return const Iterable<String>.empty();
-                          return kSinglePana.where(
-                            (p) => p.startsWith(tv.text),
-                          );
-                        },
-                        onSelected: (s) => _panaCtrl.text = s,
-                        fieldViewBuilder: (_, textCtrl, focusNode, __) {
-                          // sync our controller
-                          textCtrl.addListener(
-                            () => _panaCtrl.text = textCtrl.text,
-                          );
-                          return TextFormField(
-                            controller: textCtrl,
-                            focusNode: focusNode,
+                      const SizedBox(height: 12),
+                      _row(
+                        'Enter Single Pana:',
+                        SizedBox(
+                          height: 38,
+                          child: Autocomplete<String>(
+                            optionsBuilder: (tv) {
+                              if (tv.text.isEmpty)
+                                return const Iterable<String>.empty();
+                              return kSinglePana.where(
+                                (p) => p.startsWith(tv.text),
+                              );
+                            },
+                            onSelected: (s) => _panaCtrl.text = s,
+                            fieldViewBuilder: (_, textCtrl, focusNode, __) {
+                              textCtrl.addListener(
+                                () => _panaCtrl.text = textCtrl.text,
+                              );
+                              return TextFormField(
+                                controller: textCtrl,
+                                focusNode: focusNode,
+                                cursorColor: Colors.orange,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(3),
+                                ],
+                                decoration: _tfDecoration('Bid Pana'),
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.black87,
+                                ),
+                              );
+                            },
+                            optionsViewBuilder: (_, onSelected, options) {
+                              final list = options.toList();
+                              return Align(
+                                alignment: Alignment.topLeft,
+                                child: Material(
+                                  elevation: 4,
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: SizedBox(
+                                    width: 180,
+                                    height: list.length > 6
+                                        ? 200
+                                        : list.length * 40,
+                                    child: ListView.builder(
+                                      padding: EdgeInsets.zero,
+                                      itemCount: list.length,
+                                      itemBuilder: (_, i) => ListTile(
+                                        dense: true,
+                                        title: Text(list[i]),
+                                        onTap: () => onSelected(list[i]),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _row(
+                        'Enter Points:',
+                        SizedBox(
+                          height: 38,
+                          child: TextFormField(
+                            controller: _amountCtrl,
                             cursorColor: Colors.orange,
                             keyboardType: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(3),
                             ],
-                            decoration: _tfDecoration('Bid Pana'),
-                            style: GoogleFonts.poppins(fontSize: 14),
-                          );
-                        },
-                        optionsViewBuilder: (_, onSelected, options) {
-                          final list = options.toList();
-                          return Align(
-                            alignment: Alignment.topLeft,
-                            child: Material(
-                              elevation: 4,
-                              child: SizedBox(
-                                width: 150,
-                                height: list.length > 6
-                                    ? 200
-                                    : list.length * 40,
-                                child: ListView.builder(
-                                  itemCount: list.length,
-                                  itemBuilder: (_, i) => ListTile(
-                                    dense: true,
-                                    title: Text(list[i]),
-                                    onTap: () => onSelected(list[i]),
+                            decoration: _tfDecoration('Enter Amount'),
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          const Expanded(
+                            flex: 2,
+                            child: SizedBox(),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: SizedBox(
+                              height: 38,
+                              child: ElevatedButton(
+                                onPressed: _isApiCalling ? null : _addBid,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: _isApiCalling
+                                      ? Colors.grey
+                                      : const Color(0xFFF9B233),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                child: Text(
+                                  'ADD',
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
                                   ),
                                 ),
                               ),
                             ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  _row(
-                    'Enter Points:',
-                    SizedBox(
-                      height: 35,
-                      width: 150,
-                      child: TextFormField(
-                        controller: _amountCtrl,
-                        cursorColor: Colors.orange,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
+                          ),
                         ],
-                        decoration: _tfDecoration('Enter Amount'),
-                        style: GoogleFonts.poppins(fontSize: 14),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: SizedBox(
-                      height: 35,
-                      width: 150,
-                      child: ElevatedButton(
-                        onPressed: _isApiCalling ? null : _addBid,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _isApiCalling
-                              ? Colors.grey
-                              : Colors.orange,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                        child: Text(
-                          'ADD BID',
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                ),
+                const Divider(thickness: 1, height: 1),
+                if (_bids.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 20, bottom: 8),
+                    padding: const EdgeInsets.only(
+                      left: 28,
+                      right: 28,
+                      top: 8,
+                      bottom: 8,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
                           flex: 2,
                           child: Text(
                             'Pana',
-                            textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Amount',
-                            textAlign: TextAlign.center,
+                            'Points',
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
                         Expanded(
-                          flex: 3,
+                          flex: 2,
                           child: Text(
                             'Type',
-                            textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 48),
+                        const SizedBox(width: 38),
                       ],
                     ),
                   ),
-                  Divider(color: Colors.grey.shade300),
-                  Expanded(
-                    child: _bids.isEmpty
-                        ? Center(
-                            child: Text(
-                              'No Bids Added',
-                              style: GoogleFonts.poppins(
-                                color: Colors.black38,
-                                fontSize: 16,
-                              ),
-                            ),
-                          )
-                        : ListView.builder(
-                            itemCount: _bids.length,
-                            itemBuilder: (_, i) {
-                              final b = _bids[i];
-                              return Card(
-                                margin: const EdgeInsets.symmetric(vertical: 4),
-                                elevation: 1,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          b['digit']!,
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.poppins(),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          b['amount']!,
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.poppins(),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        flex: 3,
-                                        child: Text(
-                                          b['type']!,
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.poppins(),
-                                        ),
-                                      ),
-                                      SizedBox(
-                                        width: 48,
-                                        child: IconButton(
-                                          icon: const Icon(
-                                            Icons.delete,
-                                            color: Colors.orange,
-                                            size: 20,
-                                          ),
-                                          onPressed: () => _removeBid(i),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                  if (_bids.isNotEmpty)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.2),
-                            blurRadius: 3,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _sum('Total Bids:', '${_bids.length}'),
-                          _sum('Total Points:', '${_total()}'),
-                          SizedBox(
-                            height: 40,
-                            child: ElevatedButton(
-                              onPressed: _isApiCalling ? null : _confirm,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: _isApiCalling
-                                    ? Colors.grey
-                                    : Colors.orange,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              child: Text(
-                                'Submit',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                if (_bids.isNotEmpty) const Divider(thickness: 1, height: 1),
+                Expanded(
+                  child: _bids.isEmpty
+                      ? Center(
+                          child: Text(
+                            'No Bids Added',
+                            style: GoogleFonts.poppins(
+                              color: Colors.black38,
+                              fontSize: 16,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+                        )
+                      : ListView.builder(
+                          itemCount: _bids.length,
+                          itemBuilder: (_, i) {
+                            final b = _bids[i];
+                            return Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: Colors.grey.shade200,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      b['digit']!,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      b['amount']!,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      b['type']!.toUpperCase(),
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: b['type']!.toLowerCase() == 'open'
+                                            ? const Color(0xFF2E7D32)
+                                            : const Color(0xFFC62828),
+                                      ),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () => _removeBid(i),
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8.0,
+                                        vertical: 4.0,
+                                      ),
+                                      child: Icon(
+                                        Icons.delete,
+                                        color: Color(0xFFC62828),
+                                        size: 22,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+                if (_bids.isNotEmpty) _buildBottomBar(),
+              ],
             ),
             if (_msg != null)
               AnimatedMessageBar(
@@ -754,75 +773,190 @@ class _SinglePanaScreenState extends State<SinglePanaScreen> {
 
   // UI helpers
   Widget _row(String label, Widget field) {
+    String cleanedLabel = label;
+    if (label.contains('Select Game Type')) {
+      cleanedLabel = 'Select Game Type';
+    } else if (label.contains('Enter Single Pana')) {
+      cleanedLabel = 'Enter Single Pana';
+    } else if (label.contains('Enter Points')) {
+      cleanedLabel = 'Enter Points :';
+    }
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            label,
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            flex: 2,
+            child: Text(
+              cleanedLabel,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF333333),
+              ),
             ),
           ),
-          field,
+          Expanded(
+            flex: 3,
+            child: field,
+          ),
         ],
       ),
     );
   }
 
   InputDecoration _tfDecoration(String hint) => InputDecoration(
-    hintText: hint,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+    isDense: true,
+    contentPadding: const EdgeInsets.only(
+      left: 16,
+      right: 4,
+    ),
     filled: true,
     fillColor: Colors.white,
+    suffixIcon: Padding(
+      padding: const EdgeInsets.only(right: 6.0),
+      child: Container(
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.arrow_forward,
+          color: Color(0xFFF9B233),
+          size: 16,
+        ),
+      ),
+    ),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(30),
-      borderSide: const BorderSide(color: Colors.black),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(30),
-      borderSide: const BorderSide(color: Colors.black),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(30),
-      borderSide: const BorderSide(color: Colors.orange, width: 2),
+      borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
     ),
   );
 
   InputDecoration _ddDecoration() => InputDecoration(
-    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+    isDense: true,
+    contentPadding: const EdgeInsets.only(left: 14, right: 6),
+    filled: true,
+    fillColor: Colors.white,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(30),
-      borderSide: const BorderSide(color: Colors.black),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(30),
-      borderSide: const BorderSide(color: Colors.black),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(30),
-      borderSide: const BorderSide(color: Colors.orange, width: 2),
+      borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
     ),
   );
 
-  Widget _sum(String t, String v) => Column(
-    children: [
-      Text(
-        t,
-        style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
-      ),
-      Text(
-        v,
-        style: GoogleFonts.poppins(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: Colors.green.shade700,
+  Widget _buildBottomBar() {
+    int totalBids = _bids.length;
+    int totalPoints = _total();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: Color(0xFFF9B233),
+            width: 1.5,
+          ),
         ),
       ),
-    ],
-  );
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Bids',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$totalBids',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Points',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$totalPoints',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SizedBox(
+              height: 38,
+              child: ElevatedButton(
+                onPressed: _isApiCalling ? null : _confirm,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _isApiCalling ? Colors.grey : const Color(0xFFF9B233),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  elevation: 0,
+                ),
+                child: Text(
+                  'SUBMIT',
+                  style: GoogleFonts.poppins(
+                    color: Colors.black,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 // import 'dart:async';

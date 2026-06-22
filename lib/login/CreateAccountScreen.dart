@@ -6,6 +6,8 @@ import 'package:new_sara/SetMPIN/SetPinScreen.dart';
 import '../../../../ulits/ColorsR.dart';
 import '../../../Helper/Toast.dart';
 import '../components/AppNameBold.dart';
+import '../components/CustomButton.dart';
+import '../components/CustomInputField.dart';
 
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({super.key});
@@ -20,6 +22,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   final storage = GetStorage();
 
   String mobile = '';
+  String? usernameError;
+  String? passwordError;
 
   @override
   void initState() {
@@ -31,33 +35,18 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     final username = _usernameController.text.trim();
     final password = _passwordController.text.trim();
 
-    if (username.isEmpty) {
-      popToast(
-        "Please enter your username",
-        4,
-        Colors.white,
-        ColorsR.appColorRed,
-      );
-      return;
-    }
+    setState(() {
+      usernameError = username.isEmpty ? "Please enter your username" : null;
+      if (password.isEmpty) {
+        passwordError = "Please enter your password";
+      } else if (password.length < 6) {
+        passwordError = "Password must be at least 6 characters";
+      } else {
+        passwordError = null;
+      }
+    });
 
-    if (password.isEmpty) {
-      popToast(
-        "Please enter your password",
-        4,
-        Colors.white,
-        ColorsR.appColorRed,
-      );
-      return;
-    }
-
-    if (password.length < 6) {
-      popToast(
-        "Password must be at least 6 characters",
-        4,
-        Colors.white,
-        ColorsR.appColorRed,
-      );
+    if (usernameError != null || passwordError != null) {
       return;
     }
 
@@ -65,10 +54,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     storage.write('password', password);
     storage.write('mobile', mobile);
 
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => SetPinScreen()),
-        );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SetPinScreen()),
+    );
   }
 
   @override
@@ -90,146 +79,84 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Container(width: 10, height: 50, color: Colors.orange),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CREATE ACCOUNT',
-                          style: GoogleFonts.poppins(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                            height: 1.4,
+                    Container(
+                      width: 8,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF9B233), // Golden bar
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'CREATE YOUR NEW',
+                            style: GoogleFonts.poppins(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF555555), // Dark grey
+                              height: 1.2,
+                            ),
                           ),
-                        ),
-                        Text(
-                          'ENTER YOUR DETAILS',
-                          style: GoogleFonts.poppins(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                          Text(
+                            'ACCOUNT',
+                            style: GoogleFonts.poppins(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF555555), // Dark grey
+                              height: 1.2,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 60),
-                Center(child: const AppNameBold()),
-
-                const SizedBox(height: 40),
+                const SizedBox(height: 50),
+                const AppNameBold(),
+                const SizedBox(height: 50),
+                
                 // Username field
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(40),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 6,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
-                          color: Colors.orange,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.account_circle,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextField(
-                          cursorColor: Colors.orange,
-                          controller: _usernameController,
-                          decoration: const InputDecoration(
-                            hintText: 'Enter username',
-                            border: InputBorder.none,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                CustomInputField(
+                  controller: _usernameController,
+                  hintText: 'Enter username',
+                  errorText: usernameError,
+                  showBadge: true,
+                  onChanged: (value) {
+                    if (usernameError != null) {
+                      setState(() {
+                        usernameError = null;
+                      });
+                    }
+                  },
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
+                
                 // Password field
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(40),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 6,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
-                          color: Colors.orange,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.lock,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextField(
-                          cursorColor: Colors.orange,
-                          controller: _passwordController,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            hintText: 'Enter password',
-                            border: InputBorder.none,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                CustomInputField(
+                  controller: _passwordController,
+                  hintText: 'Enter password',
+                  obscureText: true,
+                  errorText: passwordError,
+                  showBadge: true,
+                  onChanged: (value) {
+                    if (passwordError != null) {
+                      setState(() {
+                        passwordError = null;
+                      });
+                    }
+                  },
                 ),
                 const SizedBox(height: 40),
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: _onNextPressed,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      textStyle: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    child: const Text(
-                      "NEXT",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
+                
+                CustomButton(
+                  text: "NEXT",
+                  onPressed: _onNextPressed,
                 ),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 void closeBidDialogue({
   required BuildContext context,
@@ -25,57 +26,70 @@ void closeBidDialogue({
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Red cross icon
+              // Red cross icon in light pink circle
               CircleAvatar(
-                backgroundColor: Colors.red.shade100,
+                backgroundColor: const Color(0xFFFDE8E8),
                 radius: 40,
-                child: Icon(Icons.close, size: 50, color: Colors.red),
+                child: const Icon(Icons.close, size: 50, color: Color(0xFFE53E3E)),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               // Title
               Text(
                 "Bidding Is Closed For Today",
-                style: TextStyle(
-                  color: Colors.red,
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFFC53030),
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
+                textAlign: TextAlign.center,
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
 
               // Game name
               Text(
                 gameName.toUpperCase(),
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  color: Colors.black87,
+                ),
+                textAlign: TextAlign.center,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               // Timings
-              _buildTimeRow("Open Result Time", openResultTime),
-              _buildTimeRow("Open Bid Last Time", openBidLastTime),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    _buildTimeRow("Open Result Time", openResultTime),
+                    _buildTimeRow("Open Bid Last Time", openBidLastTime),
+                    _buildTimeRow("Close Result Time", closeResultTime),
+                    _buildTimeRow("Close Bid Last Time", closeBidLastTime),
+                  ],
+                ),
+              ),
 
-              _buildTimeRow("Close Result Time", closeResultTime),
-              _buildTimeRow("Close Bid Last Time", closeBidLastTime),
-
-              SizedBox(height: 20),
+              const SizedBox(height: 24),
 
               // OK Button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+                    backgroundColor: const Color(0xFFF9B233), // Golden yellow
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    padding: EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    elevation: 0,
                   ),
                   onPressed: () => Navigator.pop(context),
                   child: Text(
                     "OK",
-                    style: TextStyle(
-                      color: Colors.white,
+                    style: GoogleFonts.poppins(
+                      color: Colors.black, // Black text on yellow button
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -92,14 +106,25 @@ void closeBidDialogue({
 
 Widget _buildTimeRow(String label, String time) {
   return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
+    padding: const EdgeInsets.symmetric(vertical: 6),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text("$label :", style: TextStyle(color: Colors.grey[700])),
+        Text(
+          "$label :",
+          style: GoogleFonts.poppins(
+            color: Colors.grey.shade600,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         Text(
           time.isNotEmpty ? time : "--:--",
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+            fontSize: 14.5,
+          ),
         ),
       ],
     ),

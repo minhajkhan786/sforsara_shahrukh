@@ -45,77 +45,87 @@ class FundsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Container(
-        color: Colors.grey.shade300,
+        color: const Color(0xFFF5F7F8),
         child: ListView.builder(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           itemCount: fundOptions.length,
           itemBuilder: (context, index) {
             final item = fundOptions[index];
-            return InkWell(
-              onTap: () {
-                if (onItemTap == null) {
-                  onItemTap!(item.title);
-                } else {
-                  switch (item.title) {
-                    case "Add Fund":
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddFundScreen(),
-                        ),
-                      );
-                      break;
-                    case "Withdraw Fund":
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => WithdrawScreen(),
-                        ),
-                      );
-                      break;
-                    case "Add Bank Details":
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => BankDetailsFragment(),
-                        ),
-                      );
-                      break;
-                    case "Fund Deposit History":
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => DepositHistoryPage(),
-                        ),
-                      );
-                      break;
-                    case "Fund Withdraw History":
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => WithdrawalHistoryPage(),
-                        ),
-                      );
-                      break;
-                    default:
-                      break;
+            return Container(
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade200, width: 0.8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () {
+                  if (onItemTap != null) {
+                    onItemTap!(item.title);
+                  } else {
+                    switch (item.title) {
+                      case "Add Fund":
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AddFundScreen(),
+                          ),
+                        );
+                        break;
+                      case "Withdraw Fund":
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => WithdrawScreen(),
+                          ),
+                        );
+                        break;
+                      case "Add Bank Details":
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => BankDetailsFragment(),
+                          ),
+                        );
+                        break;
+                      case "Fund Deposit History":
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => DepositHistoryPage(),
+                          ),
+                        );
+                        break;
+                      case "Fund Withdraw History":
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => WithdrawalHistoryPage(),
+                          ),
+                        );
+                        break;
+                      default:
+                        break;
+                    }
                   }
-                }
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                margin: const EdgeInsets.symmetric(vertical: 6),
-                elevation: 0,
-                color: Colors.grey.shade200,
+                },
                 child: ListTile(
+                  dense: true,
+                  visualDensity: const VisualDensity(horizontal: 0, vertical: -2),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   leading: Image.asset(
                     item.assetIconPath,
                     width: 36,
                     height: 36,
-                    color: Colors.orange,
+                    color: const Color(0xFFF9B233),
                     errorBuilder: (_, __, ___) => const Icon(Icons.error),
                   ),
                   title: Text(
@@ -123,16 +133,27 @@ class FundsScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.black87,
+                      fontSize: 14.5,
                     ),
                   ),
-                  subtitle: Text(item.subtitle),
-                  trailing: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: Colors.grey.shade300,
+                  subtitle: Text(
+                    item.subtitle,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: Colors.black54,
+                    ),
+                  ),
+                  trailing: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade100,
+                      shape: BoxShape.circle,
+                    ),
                     child: const Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16,
-                      color: Colors.orange,
+                      Icons.keyboard_arrow_right,
+                      color: Color(0xFFF9B233),
+                      size: 20,
                     ),
                   ),
                 ),

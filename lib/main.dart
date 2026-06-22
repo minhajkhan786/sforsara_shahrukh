@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'Splash.dart';
 import 'package:get/get.dart';
 import 'Helper/NetworkController.dart';
+import 'Support/ChatSupport/ChatScreenNew.dart' as new_sara;
 
 
 // ---------- Background Handler (Separate Isolate) ----------
@@ -58,6 +59,21 @@ void main() async {
 
   DependencyInjection.init();
 
+  // Background / Terminated state notification click handler
+  FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
+    if (message != null) {
+      print("🔥 App launched from notification!");
+      Future.delayed(const Duration(seconds: 2), () {
+        Get.to(() => const new_sara.ChatScreenNew());
+      });
+    }
+  });
+
+  // Foreground / Background state notification click handler
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    print("🔥 Notification clicked from background!");
+    Get.to(() => const new_sara.ChatScreenNew());
+  });
 
   // Foreground notification handler (safe)
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {

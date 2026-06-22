@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:local_auth/local_auth.dart';
 import 'package:new_sara/SetMPIN/SetNewPinScreen.dart';
@@ -12,6 +13,8 @@ import '../Helper/Toast.dart';
 import '../ulits/ColorsR.dart';
 import '../ulits/Constents.dart';
 import 'HomeScreen/HomeScreen.dart';
+import '../components/CustomButton.dart';
+import '../components/CustomInputField.dart';
 
 class LoginWithMpinScreen extends StatefulWidget {
   const LoginWithMpinScreen({super.key});
@@ -26,6 +29,7 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
   final storage = GetStorage();
   bool isLoading = false;
   bool isBiometricAvailable = false;
+  String? mpinError;
 
   @override
   void initState() {
@@ -99,8 +103,17 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
   Future<void> _loginWithMpin() async {
     final enteredMpin = mpinController.text.trim();
 
-    if (enteredMpin.isEmpty) {
-      _showSnackBar('Please enter your mPIN');
+    setState(() {
+      if (enteredMpin.isEmpty) {
+        mpinError = 'Please enter your mPIN';
+      } else if (enteredMpin.length != 4) {
+        mpinError = 'mPIN must be 4 digits';
+      } else {
+        mpinError = null;
+      }
+    });
+
+    if (mpinError != null) {
       return;
     }
 
@@ -268,102 +281,132 @@ class _LoginWithMpinScreenState extends State<LoginWithMpinScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Center(
+        child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [AppNameBold(), SizedBox(width: 10)],
-
-                ),
-
-                const SizedBox(height: 60),
-
-                // MPIN Field
-                TextField(
-                  controller: mpinController,
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  cursorColor: Colors.orange,
-                  decoration: InputDecoration(
-                    hintText: "Login with mPIN",
-                    filled: true,
-                    fillColor: Colors.grey.shade200,
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                      horizontal: 20,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // LOGIN Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF9B233), // Golden bar
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      elevation: 3,
                     ),
-                    onPressed: isLoading ? null : _loginWithMpin,
-                    child: isLoading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text(
-                            "LOGIN",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'LOGIN WITH',
+                            style: GoogleFonts.poppins(
+                              fontSize: 24,
                               fontWeight: FontWeight.bold,
+                              color: const Color(0xFF555555), // Dark grey
+                              height: 1.2,
                             ),
                           ),
-                  ),
+                          Text(
+                            'YOUR MPIN',
+                            style: GoogleFonts.poppins(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF555555), // Dark grey
+                              height: 1.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 50),
+                const AppNameBold(),
+                const SizedBox(height: 50),
+
+                // MPIN Field
+                CustomInputField(
+                  controller: mpinController,
+                  hintText: 'Enter 4 digit PIN',
+                  obscureText: true,
+                  keyboardType: TextInputType.number,
+                  maxLength: 4,
+                  showBadge: true,
+                  errorText: mpinError,
+                  onChanged: (value) {
+                    if (mpinError != null) {
+                      setState(() {
+                        mpinError = null;
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: 30),
+
+                // LOGIN Button
+                CustomButton(
+                  text: "LOGIN",
+                  onPressed: _loginWithMpin,
+                  isLoading: isLoading,
                 ),
                 const SizedBox(height: 24),
 
                 // Forgot mPIN
-                GestureDetector(
-                  onTap: () {
-                    _onSetPinPressed();
-                  },
-                  child: const Text(
-                    "Forgot M-Pin?",
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.black87,
-                      decoration: TextDecoration.none,
+                Center(
+                  child: GestureDetector(
+                    onTap: _onSetPinPressed,
+                    child: const Text(
+                      "Forgot M-Pin?",
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w500,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 30),
 
                 // Fingerprint Icon (only show if biometric is available)
-                if (isBiometricAvailable)
-                  GestureDetector(
-                    onTap: _tryBiometricAuth,
-                    child: const Icon(
-                      Icons.fingerprint,
-                      size: 50,
-                      color: Colors.black87,
+                if (isBiometricAvailable) ...[
+                  Center(
+                    child: Column(
+                      children: [
+                        GestureDetector(
+                          onTap: _tryBiometricAuth,
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF9B233).withOpacity(0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.fingerprint,
+                              size: 48,
+                              color: Color(0xFFF9B233),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          "Use fingerprint to login",
+                          style: TextStyle(
+                            color: Colors.blueGrey,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                if (isBiometricAvailable) const SizedBox(height: 8),
-                if (isBiometricAvailable)
-                  const Text(
-                    "Use fingerprint to login",
-                    style: TextStyle(color: Colors.blueGrey, fontSize: 16),
-                  ),
+                ],
               ],
             ),
           ),

@@ -2,8 +2,11 @@ import 'dart:convert';
 import 'dart:developer'; // For logging
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
+import 'package:new_sara/Helper/UserController.dart';
 // Import your game screens
 import 'package:new_sara/game/Jodi/JodiBulkScreen.dart';
 import 'package:new_sara/game/Panna/DoublePana/DoublePana.dart';
@@ -51,6 +54,10 @@ class GameMenuScreen extends StatefulWidget {
 }
 
 class _GameMenuScreenState extends State<GameMenuScreen> {
+  late final UserController userController = Get.isRegistered<UserController>()
+      ? Get.find<UserController>()
+      : Get.put(UserController(), permanent: true);
+
   Future<List<GameItem>>? _futureGames; // Made nullable for initial state
   final storage = GetStorage();
   late String _currentLanguageCode;
@@ -267,27 +274,56 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.grey.shade200,
+        backgroundColor: const Color(0xFFF5F7F8),
         elevation: 0,
+        centerTitle: false,
         title: FutureBuilder<String>(
           future: _translatedScreenTitleFuture, // Use the cached future
           builder: (context, snapshot) {
+            final titleText = snapshot.data ?? widget.title;
             return Text(
-              snapshot.data ??
-                  widget.title, // Show original until translation is ready
-              style: const TextStyle(color: Colors.black),
+              titleText.toUpperCase(),
+              style: GoogleFonts.poppins(
+                color: Colors.black87,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+              ),
             );
           },
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          Obx(
+            () => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  "assets/images/ic_wallet.png",
+                  width: 22,
+                  height: 22,
+                  color: Colors.black,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  "${userController.walletBalance.value}",
+                  style: GoogleFonts.poppins(
+                    color: Colors.black87,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(width: 16),
+              ],
+            ),
+          ),
+        ],
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -317,7 +353,7 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
                     child: Text(
                       "Error loading games: ${snapshot.error}",
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: GoogleFonts.poppins(
                         color: Colors.orange,
                         fontSize: 16,
                       ),
@@ -325,25 +361,25 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
                   ),
                 );
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return const Center(child: Text("No games found"));
+                return Center(
+                  child: Text(
+                    "No games found",
+                    style: GoogleFonts.poppins(fontSize: 16),
+                  ),
+                );
               } else {
                 final games = snapshot.data!;
-
                 return Container(
-                  color: Colors.grey.shade200,
-                  padding: const EdgeInsets.all(12),
+                  color: Colors.white, // White background for the grid sheet to create separator lines
                   child: GridView.builder(
                     itemCount: games.length,
                     physics: const AlwaysScrollableScrollPhysics(),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          mainAxisSpacing:
-                              12, // Increased spacing to match image
-                          crossAxisSpacing:
-                              12, // Increased spacing to match image
-                          childAspectRatio:
-                              1, // Keep aspect ratio for square cards
+                          mainAxisSpacing: 2, // Spacing creates the white horizontal line
+                          crossAxisSpacing: 2, // Spacing creates the white vertical line
+                          childAspectRatio: 1.38, // Aspect ratio makes cells shorter so 5 rows fit on one screen
                         ),
                     itemBuilder: (context, index) {
                       final item = games[index];
@@ -559,7 +595,7 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
                                       "$parentScreenTranslatedTitle, ${item.currentDisplayName}",
                                   gameId: widget.gameId,
                                   gameType: item.type,
-                                );
+                                  );
                                 break;
 
                               case 'halfSangamA':
@@ -631,75 +667,47 @@ class _GameMenuScreenState extends State<GameMenuScreen> {
                             );
                           }
                         },
-                        // UI structure matching Image 1
                         child: Container(
-                          decoration: BoxDecoration(
-                            color:
-                                Colors.grey.shade300, // Card background color
-                            borderRadius: BorderRadius.circular(
-                              8,
-                            ), // Rounded corners
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(
-                                  0.2,
-                                ), // Subtle shadow
-                                blurRadius: 4,
-                                spreadRadius: 0.5,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
+                          color: const Color(0xFFF5F7F8), // Cell background color
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              // The overall container for the image area, defining its max size within the card
                               Container(
-                                width:
-                                    100, // Explicitly set a smaller size for the circular container
-                                height:
-                                    100, // to ensure it's a circle and has internal padding/spacing
+                                width: 75, // Diameter matches mockup proportions
+                                height: 75,
                                 decoration: BoxDecoration(
-                                  color: Colors
-                                      .white, // The white circular background
-                                  shape: BoxShape
-                                      .circle, // Makes it a perfect circle
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.grey.withOpacity(0.1),
-                                      blurRadius: 3,
+                                      color: Colors.black.withOpacity(0.04),
+                                      blurRadius: 4,
                                       spreadRadius: 0.5,
-                                      offset: const Offset(0, 1),
+                                      offset: const Offset(0, 2),
                                     ),
                                   ],
                                 ),
-                                padding: const EdgeInsets.all(
-                                  20,
-                                ), // Padding inside the white circle for the image
+                                padding: const EdgeInsets.all(15), // Padding inside white circle
                                 child: Image.network(
                                   item.image,
-                                  color: Colors.orange,
-                                  fit: BoxFit
-                                      .contain, // Ensure the entire image is visible within the padded circle
+                                  color: const Color(0xFFF9B233), // Golden brand color
+                                  fit: BoxFit.contain,
                                   errorBuilder: (context, error, stackTrace) =>
                                       const Icon(
                                         Icons.image_not_supported_outlined,
-                                        size: 50,
+                                        size: 30,
                                         color: Colors.grey,
                                       ),
                                 ),
                               ),
-
-                              const SizedBox(
-                                height: 8,
-                              ), // Spacing between image and text
+                              const SizedBox(height: 6), // Spacing
                               Text(
                                 item.currentDisplayName,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 14,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13, // Size matches layout proportion
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.black, // Text color
+                                  color: Colors.black87,
                                 ),
                               ),
                             ],

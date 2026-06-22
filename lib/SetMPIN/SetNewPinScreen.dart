@@ -11,6 +11,8 @@ import '../Helper/Toast.dart'; // Assuming this is your popToast
 import '../login/HomeScreen/HomeScreen.dart';
 import '../ulits/ColorsR.dart';
 import '../ulits/Constents.dart';
+import '../components/CustomButton.dart';
+import '../components/CustomInputField.dart';
 
 class SetNewPinScreen extends StatefulWidget {
   final String mobile;
@@ -27,6 +29,8 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
   late final String fcmToken;
 
   bool isLoading = false;
+  String? passwordError;
+  String? pinError;
 
   @override
   void initState() {
@@ -47,23 +51,14 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
     final password = passwordController.text.trim();
     final newPin = pinController.text.trim();
 
-    if (password.isEmpty) {
-      popToast(
-        "Please enter your password",
-        4,
-        Colors.white,
-        ColorsR.appColorRed,
-      );
-      return;
-    }
+    setState(() {
+      passwordError = password.isEmpty ? "Please enter your password" : null;
+      pinError = (newPin.isEmpty || newPin.length != 4)
+          ? "Please enter a 4-digit PIN"
+          : null;
+    });
 
-    if (newPin.isEmpty || newPin.length != 4) {
-      popToast(
-        "Please enter a 4-digit PIN",
-        4,
-        Colors.white,
-        ColorsR.appColorRed,
-      );
+    if (passwordError != null || pinError != null) {
       return;
     }
 
@@ -128,98 +123,109 @@ class _SetNewPinScreenState extends State<SetNewPinScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 30),
-              Row(
-                children: [
-                  Container(width: 10, height: 50, color: Colors.orange),
-                  const SizedBox(width: 8),
-                  Text(
-                    'SET NEW\nPIN',
-                    style: GoogleFonts.poppins(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF9B233), // Golden bar
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 60),
-              const Text("Enter Password"),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                height: 50,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(12),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'SET NEW',
+                            style: GoogleFonts.poppins(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF555555), // Dark grey
+                              height: 1.2,
+                            ),
+                          ),
+                          Text(
+                            'PIN',
+                            style: GoogleFonts.poppins(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF555555), // Dark grey
+                              height: 1.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                child: TextField(
-                  cursorColor: Colors.orange,
+                const SizedBox(height: 50),
+                const Text(
+                  "Enter Password",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black54,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                CustomInputField(
                   controller: passwordController,
+                  hintText: "Enter your password",
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    counterText: "",
-                    hintText: "Enter your password",
+                  showBadge: false,
+                  errorText: passwordError,
+                  onChanged: (value) {
+                    if (passwordError != null) {
+                      setState(() {
+                        passwordError = null;
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  "Enter New Security PIN",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black54,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ),
-              const SizedBox(height: 25),
-              const Text("Enter New Security PIN"),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                height: 50,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: TextField(
-                  cursorColor: Colors.orange,
+                const SizedBox(height: 8),
+                CustomInputField(
                   controller: pinController,
+                  hintText: "Enter 4 digit PIN",
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    counterText: "",
-                    hintText: "Enter 4 digit PIN",
-                  ),
                   keyboardType: TextInputType.number,
                   maxLength: 4,
+                  showBadge: false,
+                  errorText: pinError,
+                  onChanged: (value) {
+                    if (pinError != null) {
+                      setState(() {
+                        pinError = null;
+                      });
+                    }
+                  },
                 ),
-              ),
-              const SizedBox(height: 40),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    elevation: 4,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  onPressed: isLoading ? null : setNewPin,
-                  child: isLoading
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text(
-                          "SET PIN",
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.black,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
+                const SizedBox(height: 40),
+                CustomButton(
+                  text: "SET PIN",
+                  onPressed: setNewPin,
+                  isLoading: isLoading,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

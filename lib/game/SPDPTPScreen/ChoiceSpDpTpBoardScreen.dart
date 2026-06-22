@@ -384,38 +384,135 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
   }
 
   // -------- UI helpers --------
-  Widget _digitBox(String hint, TextEditingController c) {
-    return TextField(
-      controller: c,
-      cursorColor: Colors.orange,
-      keyboardType: TextInputType.number,
-      textAlign: TextAlign.center,
-      inputFormatters: [
-        LengthLimitingTextInputFormatter(1),
-        FilteringTextInputFormatter.digitsOnly,
-      ],
-      style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: GoogleFonts.poppins(fontSize: 14, color: Colors.grey),
-        contentPadding: const EdgeInsets.symmetric(vertical: 8),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.black54),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.black54),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.orange, width: 2),
-        ),
+  Widget _row(String label, Widget field) {
+    String cleanedLabel = label;
+    if (label.contains('Select Game Type')) {
+      cleanedLabel = 'Select Game Type';
+    } else if (label.contains('Enter Points') || label.contains('Points')) {
+      cleanedLabel = 'Enter Points :';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              cleanedLabel,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF333333),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: field,
+          ),
+        ],
       ),
-      onTap: _clearMsg,
-      enabled: !_isApiCalling,
     );
   }
+
+  Widget _buildDigitBox(String hint, TextEditingController c) {
+    return SizedBox(
+      height: 38,
+      child: TextField(
+        controller: c,
+        cursorColor: Colors.orange,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        inputFormatters: [
+          LengthLimitingTextInputFormatter(1),
+          FilteringTextInputFormatter.digitsOnly,
+        ],
+        style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
+        decoration: InputDecoration(
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+          filled: true,
+          fillColor: Colors.white,
+          hintText: hint,
+          hintStyle: GoogleFonts.poppins(fontSize: 13, color: Colors.grey),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
+          ),
+        ),
+        onTap: _clearMsg,
+        enabled: !_isApiCalling,
+      ),
+    );
+  }
+
+  InputDecoration _tfDecoration(String hint) => InputDecoration(
+    isDense: true,
+    contentPadding: const EdgeInsets.only(
+      left: 16,
+      right: 4,
+    ),
+    filled: true,
+    fillColor: Colors.white,
+    suffixIcon: Padding(
+      padding: const EdgeInsets.only(right: 6.0),
+      child: Container(
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.arrow_forward,
+          color: Color(0xFFF9B233),
+          size: 16,
+        ),
+      ),
+    ),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
+    ),
+  );
+
+  InputDecoration _ddDecoration() => InputDecoration(
+    isDense: true,
+    contentPadding: const EdgeInsets.only(left: 14, right: 6),
+    filled: true,
+    fillColor: Colors.white,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -429,19 +526,12 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
       items.add(
         DropdownMenuItem(
           value: 'OPEN',
-          child: SizedBox(
-            width: 150,
-            height: 20,
-            child: Marquee(
-              text: '$marketName OPEN',
-              style: GoogleFonts.poppins(fontSize: 14, color: Colors.black87),
-              scrollAxis: Axis.horizontal,
-              blankSpace: 40,
-              velocity: 30,
-              pauseAfterRound: const Duration(seconds: 2),
-              showFadingOnlyWhenScrolling: true,
-              fadingEdgeStartFraction: 0.1,
-              fadingEdgeEndFraction: 0.1,
+          child: Text(
+            '$marketName OPEN'.toUpperCase(),
+            style: GoogleFonts.poppins(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+              color: Colors.black87,
             ),
           ),
         ),
@@ -450,19 +540,12 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
     items.add(
       DropdownMenuItem(
         value: 'CLOSE',
-        child: SizedBox(
-          width: 150,
-          height: 20,
-          child: Marquee(
-            text: '$marketName CLOSE',
-            style: GoogleFonts.poppins(fontSize: 14, color: Colors.black87),
-            scrollAxis: Axis.horizontal,
-            blankSpace: 40,
-            velocity: 30,
-            pauseAfterRound: const Duration(seconds: 2),
-            showFadingOnlyWhenScrolling: true,
-            fadingEdgeStartFraction: 0.1,
-            fadingEdgeEndFraction: 0.1,
+        child: Text(
+          '$marketName CLOSE'.toUpperCase(),
+          style: GoogleFonts.poppins(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
           ),
         ),
       ),
@@ -474,12 +557,12 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
     final bool canSubmit = !_isApiCalling && _bids.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: const Color(0xFFF5F7F8),
       appBar: AppBar(
         backgroundColor: Colors.white,
-        elevation: 1,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -493,22 +576,22 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
         actions: [
           Image.asset(
             "assets/images/ic_wallet.png",
-            width: 22,
-            height: 22,
+            width: 20,
+            height: 20,
             color: Colors.black,
           ),
           const SizedBox(width: 6),
           Center(
             child: Text(
               walletBalance.toString(),
-              style: const TextStyle(
-                fontSize: 16,
+              style: GoogleFonts.poppins(
+                fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: Colors.black87,
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
         ],
       ),
       body: SafeArea(
@@ -516,248 +599,258 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
           children: [
             Column(
               children: [
-                Padding(
+                Container(
+                  color: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 12,
+                    vertical: 10,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // session row
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Select Game Type',
-                            style: GoogleFonts.poppins(fontSize: 16),
-                          ),
-                          SizedBox(
-                            width: 180,
-                            height: 40,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
+                      _row(
+                        "Select Game Type",
+                        SizedBox(
+                          height: 38,
+                          child: DropdownButtonFormField<String>(
+                            decoration: _ddDecoration(),
+                            isExpanded: true,
+                            value: _session,
+                            icon: Container(
+                              width: 24,
+                              height: 24,
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black54),
-                                borderRadius: BorderRadius.circular(20),
+                                color: Colors.grey.shade100,
+                                shape: BoxShape.circle,
                               ),
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<String>(
-                                  isExpanded: true,
-                                  value: _session,
-                                  icon: const Icon(
-                                    Icons.keyboard_arrow_down,
-                                    color: Colors.orange,
-                                  ),
-                                  onChanged: _isApiCalling
-                                      ? null
-                                      : (v) {
-                                          setState(() {
-                                            _session = v;
-                                            _clearMsg();
-                                          });
-                                        },
-                                  items: items,
-                                ),
+                              child: const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: Color(0xFFF9B233),
+                                size: 16,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-
-                      // category toggles
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Checkbox(
-                                  value: _isSP,
-                                  onChanged: _isApiCalling
-                                      ? null
-                                      : (v) {
-                                          setState(() {
-                                            _isSP = v ?? false;
-                                            if (_isSP) {
-                                              _isDP = false;
-                                              _isTP = false;
-                                            }
-                                          });
-                                        },
-                                  activeColor: Colors.orange,
-                                  checkColor: Colors.white,
-                                ),
-                                Text(
-                                  'SP',
-                                  style: GoogleFonts.poppins(fontSize: 16),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Checkbox(
-                                  value: _isDP,
-                                  onChanged: _isApiCalling
-                                      ? null
-                                      : (v) {
-                                          setState(() {
-                                            _isDP = v ?? false;
-                                            if (_isDP) {
-                                              _isSP = false;
-                                              _isTP = false;
-                                            }
-                                          });
-                                        },
-                                  activeColor: Colors.orange,
-                                  checkColor: Colors.white,
-                                ),
-                                Text(
-                                  'DP',
-                                  style: GoogleFonts.poppins(fontSize: 16),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Checkbox(
-                                  value: _isTP,
-                                  onChanged: _isApiCalling
-                                      ? null
-                                      : (v) {
-                                          setState(() {
-                                            _isTP = v ?? false;
-                                            if (_isTP) {
-                                              _isSP = false;
-                                              _isDP = false;
-                                            }
-                                          });
-                                        },
-                                  activeColor: Colors.orange,
-                                  checkColor: Colors.white,
-                                ),
-                                Text(
-                                  'TP',
-                                  style: GoogleFonts.poppins(fontSize: 16),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // digit boxes
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _digitBox('Digit 1', _leftDigitController),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _digitBox('Digit 2', _middleDigitController),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _digitBox('Digit 3', _rightDigitController),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // points
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Enter Points:',
-                            style: GoogleFonts.poppins(fontSize: 16),
-                          ),
-                          SizedBox(
-                            width: 150,
-                            height: 40,
-                            child: TextField(
-                              controller: _pointsController,
-                              cursorColor: Colors.orange,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(5),
-                              ],
-                              onTap: _clearMsg,
-                              enabled: !_isApiCalling,
-                              decoration: InputDecoration(
-                                hintText: 'Amount',
-                                hintStyle: GoogleFonts.poppins(fontSize: 14),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(
-                                    color: Colors.orange,
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: SizedBox(
-                          width: 150,
-                          height: 45,
-                          child: ElevatedButton(
-                            onPressed: _isApiCalling ? null : _onAdd,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              elevation: 2,
-                            ),
-                            child: _isApiCalling
-                                ? const CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  )
-                                : Text(
-                                    'ADD',
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    ),
-                                  ),
+                            onChanged: _isApiCalling
+                                ? null
+                                : (v) {
+                                    setState(() {
+                                      _session = v;
+                                      _clearMsg();
+                                    });
+                                  },
+                            items: items,
                           ),
                         ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // category toggles
+                      _row(
+                        "Select Bet Type",
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: Checkbox(
+                                      value: _isSP,
+                                      onChanged: _isApiCalling
+                                          ? null
+                                          : (v) {
+                                              setState(() {
+                                                _isSP = v ?? false;
+                                                if (_isSP) {
+                                                  _isDP = false;
+                                                  _isTP = false;
+                                                }
+                                              });
+                                            },
+                                      activeColor: const Color(0xFFF9B233),
+                                      checkColor: Colors.black,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'SP',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: Checkbox(
+                                      value: _isDP,
+                                      onChanged: _isApiCalling
+                                          ? null
+                                          : (v) {
+                                              setState(() {
+                                                _isDP = v ?? false;
+                                                if (_isDP) {
+                                                  _isSP = false;
+                                                  _isTP = false;
+                                                }
+                                              });
+                                            },
+                                      activeColor: const Color(0xFFF9B233),
+                                      checkColor: Colors.black,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'DP',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: Checkbox(
+                                      value: _isTP,
+                                      onChanged: _isApiCalling
+                                          ? null
+                                          : (v) {
+                                              setState(() {
+                                                _isTP = v ?? false;
+                                                if (_isTP) {
+                                                  _isSP = false;
+                                                  _isDP = false;
+                                                }
+                                              });
+                                            },
+                                      activeColor: const Color(0xFFF9B233),
+                                      checkColor: Colors.black,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'TP',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // digit boxes
+                      _row(
+                        "Enter Digits",
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildDigitBox('1', _leftDigitController),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _buildDigitBox('2', _middleDigitController),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _buildDigitBox('3', _rightDigitController),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // points
+                      _row(
+                        "Enter Points:",
+                        SizedBox(
+                          height: 38,
+                          child: TextField(
+                            controller: _pointsController,
+                            cursorColor: Colors.orange,
+                            keyboardType: TextInputType.number,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(5),
+                            ],
+                            onTap: _clearMsg,
+                            enabled: !_isApiCalling,
+                            decoration: _tfDecoration('Enter Amount'),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      Row(
+                        children: [
+                          const Expanded(
+                            flex: 2,
+                            child: SizedBox(),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: SizedBox(
+                              height: 38,
+                              child: ElevatedButton(
+                                onPressed: _isApiCalling ? null : _onAdd,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: _isApiCalling
+                                      ? Colors.grey
+                                      : const Color(0xFFF9B233),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                child: _isApiCalling
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.black,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Text(
+                                        'ADD',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -767,40 +860,50 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
 
                 if (_bids.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    padding: const EdgeInsets.only(
+                      left: 28,
+                      right: 28,
+                      top: 8,
+                      bottom: 8,
+                    ),
                     child: Row(
-                      children: const [
+                      children: [
                         Expanded(
                           flex: 2,
                           child: Text(
                             'Panna',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
+                            ),
                           ),
                         ),
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Amount',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            'Points',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
+                            ),
                           ),
                         ),
                         Expanded(
-                          flex: 3,
+                          flex: 2,
                           child: Text(
                             'Type',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
+                            ),
                           ),
                         ),
-                        SizedBox(width: 48),
+                        const SizedBox(width: 40),
                       ],
                     ),
-                  ),
-                if (_bids.isNotEmpty)
-                  const Divider(
-                    thickness: .5,
-                    indent: 16,
-                    endIndent: 16,
-                    height: 10,
                   ),
 
                 Expanded(
@@ -809,7 +912,7 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
                           child: Text(
                             'No Bids Added Yet',
                             style: GoogleFonts.poppins(
-                              fontSize: 16,
+                              fontSize: 14,
                               color: Colors.grey[600],
                             ),
                           ),
@@ -830,15 +933,11 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(.15),
-                                    blurRadius: 2,
-                                    spreadRadius: 1,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: Colors.grey.shade200,
+                                  width: 1,
+                                ),
                               ),
                               child: Row(
                                 children: [
@@ -846,34 +945,52 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
                                     flex: 2,
                                     child: Text(
                                       b['digit']!,
-                                      style: GoogleFonts.poppins(fontSize: 15),
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
                                     ),
                                   ),
                                   Expanded(
                                     flex: 2,
                                     child: Text(
                                       b['amount']!,
-                                      style: GoogleFonts.poppins(fontSize: 15),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    flex: 3,
-                                    child: Text(
-                                      '${b['gameType']} (${b['session']})',
                                       style: GoogleFonts.poppins(
-                                        fontSize: 15,
-                                        color: Colors.green[700],
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
                                       ),
                                     ),
                                   ),
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.delete,
-                                      color: Colors.orange,
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      '${b['gameType']} (${b['session']})'.toUpperCase(),
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: b['session']?.toUpperCase() == 'OPEN'
+                                            ? const Color(0xFF2E7D32)
+                                            : const Color(0xFFC62828),
+                                      ),
                                     ),
-                                    onPressed: _isApiCalling
+                                  ),
+                                  GestureDetector(
+                                    onTap: _isApiCalling
                                         ? null
                                         : () => _remove(i),
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8.0,
+                                        vertical: 4.0,
+                                      ),
+                                      child: Icon(
+                                        Icons.delete,
+                                        color: Color(0xFFC62828),
+                                        size: 22,
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -885,43 +1002,37 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
                 // Footer (fixed)
                 if (_bids.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: const BoxDecoration(
                       color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.3),
-                          spreadRadius: 2,
-                          blurRadius: 5,
-                          offset: const Offset(0, -3),
+                      border: Border(
+                        top: BorderSide(
+                          color: Color(0xFFF9B233),
+                          width: 1.5,
                         ),
-                      ],
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(16),
                       ),
                     ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 'Bids',
                                 style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: Colors.grey[700],
+                                  fontSize: 13,
+                                  color: Colors.grey.shade600,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 '$totalBids',
                                 style: GoogleFonts.poppins(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
                                 ),
                               ),
                             ],
@@ -929,58 +1040,60 @@ class _ChoiceSpDpTpBoardScreenState extends State<ChoiceSpDpTpBoardScreen> {
                         ),
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 'Points',
                                 style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: Colors.grey[700],
+                                  fontSize: 13,
+                                  color: Colors.grey.shade600,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 '$totalPoints',
                                 style: GoogleFonts.poppins(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        SizedBox(
-                          height: 46,
-                          child: ElevatedButton(
-                            onPressed: canSubmit ? _confirm : null,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: canSubmit
-                                  ? Colors.orange
-                                  : Colors.grey,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
+                        Expanded(
+                          child: SizedBox(
+                            height: 38,
+                            child: ElevatedButton(
+                              onPressed: canSubmit ? _confirm : null,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: canSubmit
+                                    ? const Color(0xFFF9B233)
+                                    : Colors.grey,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                elevation: 0,
                               ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              elevation: 3,
+                              child: _isApiCalling
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                                      ),
+                                    )
+                                  : Text(
+                                      'SUBMIT',
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                             ),
-                            child: _isApiCalling
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(
-                                    'SUBMIT',
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                    ),
-                                  ),
                           ),
                         ),
                       ],

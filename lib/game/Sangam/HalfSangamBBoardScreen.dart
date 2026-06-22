@@ -447,11 +447,14 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
   // ---------------- UI ----------------
   @override
   Widget build(BuildContext context) {
+    final totalBids = _bids.length;
+    final totalPoints = _getTotalPoints();
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: const Color(0xFFF5F7F8),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 1,
+        elevation: 0,
+        backgroundColor: const Color(0xFFF5F7F8),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
           onPressed: () => Navigator.pop(context),
@@ -460,8 +463,8 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
           widget.screenTitle,
           style: GoogleFonts.poppins(
             color: Colors.black,
-            fontSize: 16,
             fontWeight: FontWeight.w600,
+            fontSize: 15,
           ),
         ),
         actions: [
@@ -472,17 +475,19 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
             color: Colors.black,
           ),
           const SizedBox(width: 6),
-          Obx(() {
-            // show live wallet from controller for header UI
-            return Text(
-              '₹${userController.walletBalance.value}',
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
-              ),
-            );
-          }),
+          Center(
+            child: Obx(() {
+              // show live wallet from controller for header UI
+              return Text(
+                userController.walletBalance.value,
+                style: GoogleFonts.poppins(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              );
+            }),
+          ),
           const SizedBox(width: 12),
         ],
       ),
@@ -497,116 +502,119 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
                     vertical: 12,
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _inputRow(
-                        'Ank',
-                        _ankController,
-                        hintText: 'e.g., 9',
-                        maxLength: 1,
-                      ),
-                      const SizedBox(height: 16),
-                      _pannaRow(
-                        'Pana',
-                        _pannaController,
-                        hintText: 'e.g., 119',
-                        maxLength: 3,
-                      ),
-                      const SizedBox(height: 16),
-                      _inputRow(
-                        'Enter Points :',
-                        _pointsController,
-                        hintText: 'Enter Amount',
-                        maxLength: 4,
-                      ),
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 45,
-                        child: ElevatedButton(
-                          onPressed: _isApiCalling ? null : _addBid,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _isApiCalling
-                                ? Colors.grey
-                                : Colors.orange,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
+                      _inputRow("Enter Open Panna", _pannaField()),
+                      const SizedBox(height: 8),
+                      _inputRow("Enter Close Ank", _ankField()),
+                      const SizedBox(height: 8),
+                      _inputRow("Enter Points :", _pointsField()),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Expanded(flex: 2, child: SizedBox()),
+                          Expanded(
+                            flex: 3,
+                            child: SizedBox(
+                              width: double.infinity,
+                              height: 38,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: _isApiCalling
+                                      ? Colors.grey
+                                      : const Color(0xFFF9B233), // Golden orange
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                onPressed: _isApiCalling ? null : _addBid,
+                                child: _isApiCalling
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor: AlwaysStoppedAnimation<Color>(
+                                            Colors.white,
+                                          ),
+                                        ),
+                                      )
+                                    : Text(
+                                        "ADD",
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                              ),
                             ),
                           ),
-                          child: _isApiCalling
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : Text(
-                                  "ADD BID",
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.5,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                        ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                const Divider(thickness: 1),
+                const Divider(thickness: 1, height: 1),
 
                 if (_bids.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                    padding: const EdgeInsets.only(
+                      left: 28,
+                      right: 28,
+                      top: 8,
+                      bottom: 8,
                     ),
                     child: Row(
                       children: [
                         Expanded(
-                          flex: 3,
+                          flex: 2,
                           child: Text(
-                            'Panna - Ank',
+                            "Digit",
                             style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Points',
+                            "Points",
                             style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Type',
+                            "Type",
                             style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black54,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 48),
+                        const SizedBox(width: 38),
                       ],
                     ),
                   ),
-                if (_bids.isNotEmpty) const Divider(thickness: 1),
+                if (_bids.isNotEmpty) const Divider(thickness: 1, height: 1),
 
                 Expanded(
                   child: _bids.isEmpty
                       ? Center(
                           child: Text(
-                            'No bids added yet',
-                            style: GoogleFonts.poppins(color: Colors.grey),
+                            "No Bids Added Yet",
+                            style: GoogleFonts.poppins(
+                              color: Colors.black38,
+                              fontSize: 16,
+                            ),
                           ),
                         )
                       : ListView.builder(
@@ -616,55 +624,78 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
                             final label = '${b['panna']!} - ${b['ank']!}';
                             return Container(
                               margin: const EdgeInsets.symmetric(
-                                horizontal: 10,
+                                horizontal: 12,
                                 vertical: 4,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 6,
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.2),
-                                    spreadRadius: 1,
-                                    blurRadius: 3,
-                                    offset: const Offset(0, 1),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: Colors.grey.shade200,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      label,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      b['points']!,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      "CLOSE",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFFC62828),
+                                      ),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () => _removeBid(i),
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8.0,
+                                        vertical: 4.0,
+                                      ),
+                                      child: Icon(
+                                        Icons.delete,
+                                        color: Color(0xFFC62828),
+                                        size: 22,
+                                      ),
+                                    ),
                                   ),
                                 ],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(flex: 3, child: Text(label)),
-                                    Expanded(
-                                      flex: 2,
-                                      child: Text(b['points']!),
-                                    ),
-                                    Expanded(
-                                      flex: 2,
-                                      child: Text('Half Sangam B'),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.delete,
-                                        color: Colors.orange,
-                                      ),
-                                      onPressed: _isApiCalling
-                                          ? null
-                                          : () => _removeBid(i),
-                                    ),
-                                  ],
-                                ),
                               ),
                             );
                           },
                         ),
                 ),
 
-                _bottomBar(),
+                if (_bids.isNotEmpty) _bottomBar(totalBids, totalPoints),
               ],
             ),
 
@@ -687,219 +718,366 @@ class _HalfSangamBBoardScreenState extends State<HalfSangamBBoardScreen> {
   }
 
   // ---------------- widgets ----------------
-  Widget _inputRow(
-    String label,
-    TextEditingController c, {
-    String hintText = '',
-    int? maxLength,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: GoogleFonts.poppins(fontSize: 16)),
-        SizedBox(
-          width: 150,
-          height: 40,
-          child: TextField(
-            cursorColor: Colors.orange,
-            controller: c,
+  Widget _inputRow(String label, Widget field) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF333333),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: field,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ankField() {
+    return SizedBox(
+      height: 38,
+      child: TextField(
+        controller: _ankController,
+        cursorColor: Colors.orange,
+        keyboardType: TextInputType.number,
+        style: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.black87,
+        ),
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(1),
+        ],
+        onTap: _clearMessage,
+        enabled: !_isApiCalling,
+        decoration: InputDecoration(
+          hintText: "",
+          isDense: true,
+          contentPadding: const EdgeInsets.only(
+            left: 16,
+            right: 4,
+          ),
+          filled: true,
+          fillColor: Colors.white,
+          suffixIcon: Padding(
+            padding: const EdgeInsets.only(right: 6.0),
+            child: Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.arrow_forward,
+                color: Color(0xFFF9B233),
+                size: 16,
+              ),
+            ),
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _pannaField() {
+    return SizedBox(
+      height: 38,
+      child: Autocomplete<String>(
+        fieldViewBuilder: (context, tec, focusNode, onFieldSubmitted) {
+          if (tec.text != _pannaController.text) {
+            tec.text = _pannaController.text;
+            tec.selection = TextSelection.collapsed(
+              offset: tec.text.length,
+            );
+          }
+          return TextField(
+            controller: tec,
+            focusNode: focusNode,
             keyboardType: TextInputType.number,
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Colors.black87,
+            ),
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
-              if (maxLength != null)
-                LengthLimitingTextInputFormatter(maxLength),
+              LengthLimitingTextInputFormatter(3),
             ],
+            onChanged: (v) => _pannaController.text = v,
             onTap: _clearMessage,
             enabled: !_isApiCalling,
             decoration: InputDecoration(
-              hintText: hintText,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-              border: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(20)),
-                borderSide: BorderSide(color: Colors.black),
+              hintText: "",
+              isDense: true,
+              contentPadding: const EdgeInsets.only(
+                left: 16,
+                right: 4,
               ),
-              enabledBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(20)),
-                borderSide: BorderSide(color: Colors.black),
+              filled: true,
+              fillColor: Colors.white,
+              suffixIcon: Padding(
+                padding: const EdgeInsets.only(right: 6.0),
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward,
+                    color: Color(0xFFF9B233),
+                    size: 16,
+                  ),
+                ),
               ),
-              focusedBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(20)),
-                borderSide: BorderSide(color: Colors.orange, width: 2),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(30),
+                borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(30),
+                borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(30),
+                borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
+              ),
+            ),
+            onSubmitted: (_) => onFieldSubmitted(),
+          );
+        },
+        optionsBuilder: (TextEditingValue v) {
+          final q = v.text;
+          if (q.isEmpty) return const Iterable<String>.empty();
+          return _allPannas.where((s) => s.startsWith(q));
+        },
+        onSelected: (s) => _pannaController.text = s,
+        optionsViewBuilder: (context, onSelected, options) {
+          final opts = options.toList(growable: false);
+          return Align(
+            alignment: Alignment.topLeft,
+            child: Material(
+              elevation: 4,
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                height: opts.length > 5 ? 200 : opts.length * 48,
+                width: 200,
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: opts.length,
+                  itemBuilder: (_, i) {
+                    final option = opts[i];
+                    return ListTile(
+                      dense: true,
+                      title: Text(
+                        option,
+                        style: GoogleFonts.poppins(fontSize: 14),
+                      ),
+                      onTap: () => onSelected(option),
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _pointsField() {
+    return SizedBox(
+      height: 38,
+      child: TextField(
+        controller: _pointsController,
+        cursorColor: Colors.orange,
+        keyboardType: TextInputType.number,
+        style: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.black87,
+        ),
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(4),
+        ],
+        onTap: _clearMessage,
+        enabled: !_isApiCalling,
+        decoration: InputDecoration(
+          hintText: "",
+          isDense: true,
+          contentPadding: const EdgeInsets.only(
+            left: 16,
+            right: 4,
+          ),
+          filled: true,
+          fillColor: Colors.white,
+          suffixIcon: Padding(
+            padding: const EdgeInsets.only(right: 6.0),
+            child: Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.arrow_forward,
+                color: Color(0xFFF9B233),
+                size: 16,
               ),
             ),
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _pannaRow(
-    String label,
-    TextEditingController controller, {
-    String hintText = '',
-    int? maxLength,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: GoogleFonts.poppins(fontSize: 16)),
-        SizedBox(
-          width: 150,
-          height: 40,
-          child: Autocomplete<String>(
-            fieldViewBuilder: (context, tec, focusNode, onFieldSubmitted) {
-              // memory-safe sync (no listener leaks)
-              if (tec.text != controller.text) {
-                tec.text = controller.text;
-                tec.selection = TextSelection.collapsed(
-                  offset: tec.text.length,
-                );
-              }
-              return TextField(
-                controller: tec,
-                focusNode: focusNode,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  if (maxLength != null)
-                    LengthLimitingTextInputFormatter(maxLength),
-                ],
-                onChanged: (v) => controller.text = v,
-                onTap: _clearMessage,
-                enabled: !_isApiCalling,
-                decoration: InputDecoration(
-                  hintText: hintText,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(20)),
-                    borderSide: BorderSide(color: Colors.black),
-                  ),
-                  enabledBorder: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(20)),
-                    borderSide: BorderSide(color: Colors.black),
-                  ),
-                  focusedBorder: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(20)),
-                    borderSide: BorderSide(color: Colors.orange, width: 2),
-                  ),
-                  suffixIcon: const Icon(
-                    Icons.arrow_forward,
-                    color: Colors.orange,
-                    size: 20,
-                  ),
-                ),
-                onSubmitted: (_) => onFieldSubmitted(),
-              );
-            },
-            optionsBuilder: (TextEditingValue v) {
-              final q = v.text;
-              if (q.isEmpty) return const Iterable<String>.empty();
-              return _allPannas.where((s) => s.startsWith(q));
-            },
-            onSelected: (s) => controller.text = s,
-            optionsViewBuilder: (context, onSelected, options) {
-              final opts = options.toList(growable: false);
-              return Align(
-                alignment: Alignment.topLeft,
-                child: Material(
-                  elevation: 4,
-                  child: SizedBox(
-                    height: opts.length > 5 ? 200 : opts.length * 48,
-                    width: 150,
-                    child: ListView.builder(
-                      padding: EdgeInsets.zero,
-                      itemCount: opts.length,
-                      itemBuilder: (_, i) {
-                        final option = opts[i];
-                        return ListTile(
-                          dense: true,
-                          title: Text(
-                            option,
-                            style: GoogleFonts.poppins(fontSize: 14),
-                          ),
-                          onTap: () => onSelected(option),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              );
-            },
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: const BorderSide(color: Color(0xFFF9B233), width: 1.2),
           ),
         ),
-      ],
+      ),
     );
   }
 
-  Widget _bottomBar() {
-    final totalBids = _bids.length;
-    final totalPoints = _getTotalPoints();
-
+  Widget _bottomBar(int totalBids, int totalPoints) {
+    final canSubmit = !_isApiCalling && _bids.isNotEmpty;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
-            spreadRadius: 2,
-            blurRadius: 5,
-            offset: const Offset(0, -3),
+        border: Border(
+          top: BorderSide(
+            color: Color(0xFFF9B233),
+            width: 1.5,
           ),
-        ],
+        ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _summary('Bid', '$totalBids'),
-          _summary('Total', '$totalPoints'),
-          ElevatedButton(
-            onPressed: (_isApiCalling || _bids.isEmpty)
-                ? null
-                : _showConfirmationDialog,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: (_isApiCalling || _bids.isEmpty)
-                  ? Colors.grey
-                  : Colors.orange,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              elevation: 3,
-            ),
-            child: _isApiCalling
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                      strokeWidth: 2,
-                    ),
-                  )
-                : Text(
-                    'SUBMIT',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Bids',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
                   ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$totalBids',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 1,
+            height: 30,
+            color: Colors.grey.shade300,
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Points',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$totalPoints',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            flex: 2,
+            child: SizedBox(
+              height: 40,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: canSubmit ? const Color(0xFFF9B233) : Colors.grey,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  elevation: 0,
+                ),
+                onPressed: canSubmit ? _showConfirmationDialog : null,
+                child: _isApiCalling
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.black,
+                          ),
+                        ),
+                      )
+                    : Text(
+                        'SUBMIT',
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
-
-  Widget _summary(String t, String v) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        t,
-        style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[700]),
-      ),
-      Text(
-        v,
-        style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold),
-      ),
-    ],
-  );
 }

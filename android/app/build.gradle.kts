@@ -37,8 +37,8 @@ android {
         applicationId = "com.panelsara777"
         minSdk = flutter.minSdkVersion
         targetSdk = 36
-        versionCode = 43
-        versionName = "8.32"
+        versionCode = 44
+        versionName = "8.33"
 
         ndk {
             // Filter out unnecessary ABIs to reduce size

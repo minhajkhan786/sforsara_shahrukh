@@ -386,4 +386,56 @@ class ChatService {
       return [];
     }
   }
+
+  /// Get Unread Message Count
+  Future<int> getUnreadCount() async {
+    try {
+      final userId = currentUserId;
+      if (userId == null) return 0;
+
+      final url = '${Constant.apiEndpoint}chat/unread-count';
+      final response = await http.post(
+        Uri.parse(url),
+        headers: headers,
+        body: jsonEncode({
+          'user_id': userId,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data['status'] == true) {
+          return int.tryParse(data['unread_count']?.toString() ?? '0') ?? 0;
+        }
+      }
+      return 0;
+    } catch (e) {
+      log('[ChatService] Get Unread Count Error: $e');
+      return 0;
+    }
+  }
+
+  /// Mark Messages as Read
+  Future<void> markMessagesAsRead() async {
+    try {
+      final userId = currentUserId;
+      if (userId == null) return;
+
+      final url = '${Constant.apiEndpoint}chat/mark-read';
+      final response = await http.post(
+        Uri.parse(url),
+        headers: headers,
+        body: jsonEncode({
+          'user_id': userId,
+          'sender_id': adminId,
+        }),
+      );
+      
+      if (response.statusCode == 200) {
+        log('[ChatService] Messages marked as read successfully');
+      }
+    } catch (e) {
+      log('[ChatService] Mark Messages as Read Error: $e');
+    }
+  }
 }

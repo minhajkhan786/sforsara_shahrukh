@@ -63,6 +63,10 @@ class _ChatScreenNewState extends State<ChatScreenNew> with WidgetsBindingObserv
     WidgetsBinding.instance.addObserver(this);
     _messageFocusNode.addListener(_onMessageFocusChanged);
     print('[ChatScreen] Initializing Chat Screen...');
+    
+    // Mark messages as read when opening chat
+    _chatService.markMessagesAsRead();
+    
     _loadChatHistory();
     _startPolling();
   }
